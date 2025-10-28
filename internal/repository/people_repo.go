@@ -50,3 +50,14 @@ func (r *PeopleRepository) UpdateRole(ctx context.Context, personID entity.UUID,
 		Where("id = ? AND deleted_at IS NULL", personID[:]).
 		Update("role", role).Error
 }
+
+func (r *PeopleRepository) FindByID(ctx context.Context, id entity.UUID) (*entity.People, error) {
+	var p entity.People
+	tx := r.DB.WithContext(ctx).
+		Where("id = ? AND deleted_at IS NULL", id[:]).
+		First(&p)
+	if errors.Is(tx.Error, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	return &p, tx.Error
+}

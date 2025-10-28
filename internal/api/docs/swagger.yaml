@@ -14,6 +14,14 @@ definitions:
       message:
         type: string
     type: object
+  Repoit_internal_entity.Provider:
+    enum:
+    - kakao
+    - naver
+    type: string
+    x-enum-varnames:
+    - ProviderKakao
+    - ProviderNaver
   Repoit_internal_entity.Role:
     enum:
     - TEACHER
@@ -22,6 +30,21 @@ definitions:
     x-enum-varnames:
     - RoleTeacher
     - RoleParent
+  internal_api.PeopleMeRes:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      oauthKey:
+        type: string
+      phone:
+        type: string
+      provider:
+        $ref: '#/definitions/Repoit_internal_entity.Provider'
+      role:
+        $ref: '#/definitions/Repoit_internal_entity.Role'
+    type: object
   internal_api.loginPhoneReq:
     properties:
       phone:
@@ -89,6 +112,34 @@ paths:
       summary: Set role (dev)
       tags:
       - Auth
+  /people/me:
+    get:
+      description: JWT의 person_id로 people 정보를 조회합니다.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_api.PeopleMeRes'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Get my people profile
+      tags:
+      - People
   /public/auth/login/phone:
     post:
       consumes:

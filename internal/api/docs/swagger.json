@@ -72,6 +72,55 @@
                 }
             }
         },
+        "/people/me": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "JWT의 person_id로 people 정보를 조회합니다.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "People"
+                ],
+                "summary": "Get my people profile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_api.PeopleMeRes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/public/auth/login/phone": {
             "post": {
                 "description": "people upsert(phone) 후 JWT 발급. 성공 시 access_token만 반환.",
@@ -149,6 +198,17 @@
                 }
             }
         },
+        "Repoit_internal_entity.Provider": {
+            "type": "string",
+            "enum": [
+                "kakao",
+                "naver"
+            ],
+            "x-enum-varnames": [
+                "ProviderKakao",
+                "ProviderNaver"
+            ]
+        },
         "Repoit_internal_entity.Role": {
             "type": "string",
             "enum": [
@@ -159,6 +219,29 @@
                 "RoleTeacher",
                 "RoleParent"
             ]
+        },
+        "internal_api.PeopleMeRes": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "oauthKey": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "provider": {
+                    "$ref": "#/definitions/Repoit_internal_entity.Provider"
+                },
+                "role": {
+                    "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
         },
         "internal_api.loginPhoneReq": {
             "type": "object",

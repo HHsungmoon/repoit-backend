@@ -11,3 +11,9 @@ func wireAuthHandlers(db *gorm.DB) *AuthHandlers {
 		People: repository.NewPeopleRepository(db),
 	}
 }
+
+func wirePeopleHandlers(db *gorm.DB) *PeopleHandlers {
+	return &PeopleHandlers{
+		People: repository.NewPeopleRepository(db),
+	}
+}

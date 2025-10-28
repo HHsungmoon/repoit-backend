@@ -30,6 +30,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 
 	// ===== Auth 핸들러 주입 =====
 	authH := wireAuthHandlers(db)
+	peopleH := wirePeopleHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -51,6 +52,8 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 			role, _ := core.GetRole(c)
 			core.OK(c, gin.H{"personId": pid, "role": role})
 		})
+
+		v1.GET("/people/me", peopleH.GetMyProfile)
 	}
 
 	// 404/405 (Envelope로 통일)
