@@ -1,15 +1,123 @@
-basePath: /api/v1
+definitions:
+  Repoit_internal_core.Envelope:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/Repoit_internal_core.ErrBody'
+      success:
+        type: boolean
+    type: object
+  Repoit_internal_core.ErrBody:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  Repoit_internal_entity.Role:
+    enum:
+    - TEACHER
+    - PARENT
+    type: string
+    x-enum-varnames:
+    - RoleTeacher
+    - RoleParent
+  internal_api.loginPhoneReq:
+    properties:
+      phone:
+        description: '예: "010-1234-5678" or normalized'
+        type: string
+    required:
+    - phone
+    type: object
+  internal_api.loginPhoneRes:
+    properties:
+      access_token:
+        type: string
+    type: object
+  internal_api.setRoleReq:
+    properties:
+      role:
+        allOf:
+        - $ref: '#/definitions/Repoit_internal_entity.Role'
+        enum:
+        - TEACHER
+        - PARENT
+    required:
+    - role
+    type: object
 info:
   contact: {}
-  description: 학원/교사/학생/일지 MVP API
-  title: Repoit API
-  version: "1.0"
-paths: {}
-schemes:
-- http
-securityDefinitions:
-  Bearer:
-    in: header
-    name: Authorization
-    type: apiKey
+paths:
+  /auth/role:
+    post:
+      consumes:
+      - application/json
+      description: JWT의 person_id로 role = TEACHER|PARENT 저장. 이후 보호 라우트 접근 가능.
+      parameters:
+      - description: role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.setRoleReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  properties:
+                    role:
+                      type: string
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Set role (dev)
+      tags:
+      - Auth
+  /public/auth/login/phone:
+    post:
+      consumes:
+      - application/json
+      description: people upsert(phone) 후 JWT 발급. 성공 시 access_token만 반환.
+      parameters:
+      - description: phone
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.loginPhoneReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_api.loginPhoneRes'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      summary: Phone login (dev)
+      tags:
+      - Auth
 swagger: "2.0"
