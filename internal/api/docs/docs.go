@@ -165,6 +165,295 @@ const docTemplate = `{
                 }
             }
         },
+        "/owners/academies/{academyId}/students": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners-Students"
+                ],
+                "summary": "List students in academy (owner)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners-Students"
+                ],
+                "summary": "Create student (owner)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/owners/academies/{academyId}/students/{studentId}": {
+            "delete": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners-Students"
+                ],
+                "summary": "Delete student (soft) (owner)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners-Students"
+                ],
+                "summary": "Update student (owner)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.UpdateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/owners/academies/{academyId}/teachers": {
             "get": {
                 "security": [
@@ -657,6 +946,32 @@ const docTemplate = `{
                 }
             }
         },
+        "Repoit_internal_dto.CreateStudentRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "name",
+                "teacher_person_id"
+            ],
+            "properties": {
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
+                }
+            }
+        },
         "Repoit_internal_dto.PeopleDataResponse": {
             "type": "object",
             "properties": {
@@ -677,6 +992,31 @@ const docTemplate = `{
                 },
                 "role": {
                     "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_dto.StudentResponse": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
                 }
             }
         },
@@ -730,6 +1070,26 @@ const docTemplate = `{
                 },
                 "role": {
                     "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_dto.UpdateStudentRequest": {
+            "type": "object",
+            "properties": {
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "description": "len=6",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
                 }
             }
         },

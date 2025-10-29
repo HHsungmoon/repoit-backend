@@ -35,6 +35,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	teacherH := wireTeacherHandlers(db)
 	ownerH := wireOwnerHandlers(db)
 	ownerCourseH := wireOwnerCourseHandlers(db)
+	ownerStuH := wireOwnerStudentHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -64,6 +65,12 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 
 		v1.GET("/owners/academies/:academyId/teachers", ownerH.ListAcademyTeachers)
 		v1.POST("/owners/academies/:academyId/courses", ownerCourseH.CreateCourse)
+
+		// 학생 CRUD (오너 전용, academyId는 UUID 또는 "me")
+		v1.POST("/owners/academies/:academyId/students", ownerStuH.Create)
+		v1.GET("/owners/academies/:academyId/students", ownerStuH.List)
+		v1.PATCH("/owners/academies/:academyId/students/:studentId", ownerStuH.Update)
+		v1.DELETE("/owners/academies/:academyId/students/:studentId", ownerStuH.Delete)
 	}
 
 	// 404/405 (Envelope로 통일)

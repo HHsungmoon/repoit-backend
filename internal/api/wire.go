@@ -50,3 +50,13 @@ func wireOwnerCourseHandlers(db *gorm.DB) *handler.OwnerCourseHandlers {
 		TPRepo:    tr,
 	}
 }
+
+func wireOwnerStudentHandlers(db *gorm.DB) *handler.OwnerStudentHandlers {
+	tr := repository.NewTeacherProfileRepository(db)
+	sr := repository.NewStudentRepository(db)
+	ss := service.NewStudentService(db, sr, tr)
+	return &handler.OwnerStudentHandlers{
+		Svc:    ss,
+		TPRepo: tr,
+	}
+}

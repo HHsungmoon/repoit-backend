@@ -80,6 +80,25 @@ definitions:
     - name
     - teacher_person_id
     type: object
+  Repoit_internal_dto.CreateStudentRequest:
+    properties:
+      birth:
+        description: '"YYYY-MM-DD"'
+        type: string
+      code:
+        type: string
+      name:
+        maxLength: 50
+        minLength: 1
+        type: string
+      teacher_person_id:
+        description: UUID
+        type: string
+    required:
+    - code
+    - name
+    - teacher_person_id
+    type: object
   Repoit_internal_dto.PeopleDataResponse:
     properties:
       id:
@@ -94,6 +113,23 @@ definitions:
         $ref: '#/definitions/Repoit_internal_entity.Provider'
       role:
         $ref: '#/definitions/Repoit_internal_entity.Role'
+    type: object
+  Repoit_internal_dto.StudentResponse:
+    properties:
+      academy_id:
+        type: string
+      birth:
+        description: '"YYYY-MM-DD"'
+        type: string
+      code:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      teacher_person_id:
+        description: UUID
+        type: string
     type: object
   Repoit_internal_dto.TeacherBrief:
     properties:
@@ -129,6 +165,20 @@ definitions:
         type: string
       role:
         $ref: '#/definitions/Repoit_internal_entity.Role'
+    type: object
+  Repoit_internal_dto.UpdateStudentRequest:
+    properties:
+      birth:
+        description: '"YYYY-MM-DD"'
+        type: string
+      code:
+        description: len=6
+        type: string
+      name:
+        type: string
+      teacher_person_id:
+        description: UUID
+        type: string
     type: object
   Repoit_internal_entity.Provider:
     enum:
@@ -293,6 +343,183 @@ paths:
       summary: Create course (owner assigns teacher)
       tags:
       - Owners
+  /owners/academies/{academyId}/students:
+    get:
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/Repoit_internal_dto.StudentResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: List students in academy (owner)
+      tags:
+      - Owners-Students
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.CreateStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.StudentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Create student (owner)
+      tags:
+      - Owners-Students
+  /owners/academies/{academyId}/students/{studentId}:
+    delete:
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      - description: student UUID
+        in: path
+        name: studentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Delete student (soft) (owner)
+      tags:
+      - Owners-Students
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      - description: student UUID
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.UpdateStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.StudentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Update student (owner)
+      tags:
+      - Owners-Students
   /owners/academies/{academyId}/teachers:
     get:
       description: 학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 "me"를 넣으면 내 학원으로
