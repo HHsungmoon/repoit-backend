@@ -1,3 +1,12 @@
+// @title           Repoit API
+// @version         1.0
+// @description     학원/교사/학생/일지 MVP API
+// @BasePath        /api/v1
+// @schemes         http
+
+// @securityDefinitions.apikey Bearer
+// @in              header
+// @name            Authorization
 package main
 
 import (

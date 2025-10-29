@@ -40,7 +40,7 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// JWTMiddleware: Authorization: Bearer <token>
+// internal/core/jwt.go
 func JWTMiddleware() gin.HandlerFunc {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
@@ -49,12 +49,15 @@ func JWTMiddleware() gin.HandlerFunc {
 
 	return func(c *gin.Context) {
 		auth := c.GetHeader("Authorization")
-		if auth == "" || !strings.HasPrefix(auth, "Bearer ") {
+		if auth == "" {
 			Unauthorized(c, "토큰이 필요합니다.")
 			c.Abort()
 			return
 		}
-		tokenStr := strings.TrimPrefix(auth, "Bearer ")
+		tokenStr := auth
+		if strings.HasPrefix(auth, "Bearer ") {
+			tokenStr = strings.TrimPrefix(auth, "Bearer ")
+		}
 
 		claims := &Claims{}
 		token, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (interface{}, error) {
@@ -65,14 +68,11 @@ func JWTMiddleware() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-
 		if claims.ExpiresAt != nil && claims.ExpiresAt.Time.Before(time.Now()) {
 			Unauthorized(c, "토큰이 만료되었습니다.")
 			c.Abort()
 			return
 		}
-
-		// 컨텍스트에 주입
 		c.Set(ContextKeyPersonID, claims.PID)
 		c.Set(ContextKeyRole, claims.Role)
 		c.Next()

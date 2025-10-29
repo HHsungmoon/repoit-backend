@@ -1121,7 +1121,7 @@ test_db|schema||root|localhost|UPDATE|G</Grants>
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </schema>
     <schema id="293" parent="1" name="repoit_mvp">
-      <LastIntrospectionLocalTimestamp>2025-10-27.15:23:01</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-29.06:19:50</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </schema>
     <schema id="294" parent="1" name="timespace">

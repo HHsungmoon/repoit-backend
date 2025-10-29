@@ -40,7 +40,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_api.setRoleReq"
+                            "$ref": "#/definitions/internal_api_handler.setRoleReq"
                         }
                     }
                 ],
@@ -83,6 +83,73 @@ const docTemplate = `{
                 }
             }
         },
+        "/owners/academies/{academyId}/teachers": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 \"me\"를 넣으면 내 학원으로 조회합니다.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners"
+                ],
+                "summary": "List teachers in academy (owner only)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/Repoit_internal_dto.TeacherBrief"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/people/me": {
             "get": {
                 "security": [
@@ -110,7 +177,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/internal_api.PeopleMeRes"
+                                            "$ref": "#/definitions/Repoit_internal_dto.PeopleDataResponse"
                                         }
                                     }
                                 }
@@ -125,6 +192,135 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/admin/academies": {
+            "post": {
+                "description": "관리자 로그인 없이, 요청 바디에 admin_email/admin_password를 포함해 자격 검증 후 학원을 생성합니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "관리자가 학원 추가하기",
+                "parameters": [
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.AssignAcademyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.AcademyResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/admins/bootstrap": {
+            "post": {
+                "description": "헤더 X-Admin-Setup-Token 이 일치해야 동작. 관리자 계정 생성 (비번 bcrypt 저장).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Bootstrap admin (one-time)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "setup token",
+                        "name": "X-Admin-Setup-Token",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "admin",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api_handler.adminBootstrapRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_api_handler.adminResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/Repoit_internal_core.Envelope"
                         }
@@ -152,7 +348,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_api.loginPhoneReq"
+                            "$ref": "#/definitions/internal_api_handler.loginPhoneReq"
                         }
                     }
                 ],
@@ -168,7 +364,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/internal_api.loginPhoneRes"
+                                            "$ref": "#/definitions/internal_api_handler.loginPhoneRes"
                                         }
                                     }
                                 }
@@ -177,6 +373,81 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/academies/joinByCode": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "코드로 academy 조회 후 teacher_profile을 멱등 upsert. JWT의 person_id/role 필요.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Teacher"
+                ],
+                "summary": "Join academy by 6-digit code (teacher)",
+                "parameters": [
+                    {
+                        "description": "join by code",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.TeacherJoinByCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.TeacherJoinByCodeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/Repoit_internal_core.Envelope"
                         }
@@ -209,29 +480,67 @@ const docTemplate = `{
                 }
             }
         },
-        "Repoit_internal_entity.Provider": {
-            "type": "string",
-            "enum": [
-                "kakao",
-                "naver"
-            ],
-            "x-enum-varnames": [
-                "ProviderKakao",
-                "ProviderNaver"
-            ]
+        "Repoit_internal_dto.AcademyResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "created_by_admin_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "phone_academy": {
+                    "type": "string"
+                },
+                "phone_owner": {
+                    "type": "string"
+                },
+                "phone_subOwner": {
+                    "description": "entity의 json:\"phoneSubOwner\"와 구분 가능하도록 유지",
+                    "type": "string"
+                }
+            }
         },
-        "Repoit_internal_entity.Role": {
-            "type": "string",
-            "enum": [
-                "TEACHER",
-                "PARENT"
+        "Repoit_internal_dto.AssignAcademyRequest": {
+            "type": "object",
+            "required": [
+                "admin_email",
+                "admin_password",
+                "code",
+                "name"
             ],
-            "x-enum-varnames": [
-                "RoleTeacher",
-                "RoleParent"
-            ]
+            "properties": {
+                "admin_email": {
+                    "type": "string"
+                },
+                "admin_password": {
+                    "type": "string"
+                },
+                "code": {
+                    "description": "숫자 6자리",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "phone_academy": {
+                    "type": "string"
+                },
+                "phone_owner": {
+                    "type": "string"
+                },
+                "phone_subowner": {
+                    "type": "string"
+                }
+            }
         },
-        "internal_api.PeopleMeRes": {
+        "Repoit_internal_dto.PeopleDataResponse": {
             "type": "object",
             "properties": {
                 "id": {
@@ -254,7 +563,122 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_api.loginPhoneReq": {
+        "Repoit_internal_dto.TeacherBrief": {
+            "type": "object",
+            "properties": {
+                "is_owner": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "person_id": {
+                    "type": "string"
+                },
+                "subject": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.TeacherJoinByCodeRequest": {
+            "type": "object",
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "description": "학원 6자리 코드",
+                    "type": "string"
+                },
+                "subject": {
+                    "description": "선택",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.TeacherJoinByCodeResponse": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "academy_name": {
+                    "type": "string"
+                },
+                "is_owner": {
+                    "type": "boolean"
+                },
+                "person_id": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_entity.Provider": {
+            "type": "string",
+            "enum": [
+                "kakao",
+                "naver"
+            ],
+            "x-enum-varnames": [
+                "ProviderKakao",
+                "ProviderNaver"
+            ]
+        },
+        "Repoit_internal_entity.Role": {
+            "type": "string",
+            "enum": [
+                "TEACHER",
+                "PARENT"
+            ],
+            "x-enum-varnames": [
+                "RoleTeacher",
+                "RoleParent"
+            ]
+        },
+        "internal_api_handler.adminBootstrapRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "name",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 8
+                },
+                "phone": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api_handler.adminResponse": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api_handler.loginPhoneReq": {
             "type": "object",
             "required": [
                 "phone"
@@ -266,7 +690,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_api.loginPhoneRes": {
+        "internal_api_handler.loginPhoneRes": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -274,7 +698,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_api.setRoleReq": {
+        "internal_api_handler.setRoleReq": {
             "type": "object",
             "required": [
                 "role"
@@ -293,17 +717,24 @@ const docTemplate = `{
                 }
             }
         }
+    },
+    "securityDefinitions": {
+        "Bearer": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
     }
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
+	Version:          "1.0",
 	Host:             "",
-	BasePath:         "",
-	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	BasePath:         "/api/v1",
+	Schemes:          []string{"http"},
+	Title:            "Repoit API",
+	Description:      "학원/교사/학생/일지 MVP API",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
