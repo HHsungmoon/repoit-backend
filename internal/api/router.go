@@ -34,6 +34,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	adminH := wireAdminHandlers(db)
 	teacherH := wireTeacherHandlers(db)
 	ownerH := wireOwnerHandlers(db)
+	ownerCourseH := wireOwnerCourseHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -62,6 +63,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		v1.POST("/teachers/academies/joinByCode", teacherH.JoinByCode)
 
 		v1.GET("/owners/academies/:academyId/teachers", ownerH.ListAcademyTeachers)
+		v1.POST("/owners/academies/:academyId/courses", ownerCourseH.CreateCourse)
 	}
 
 	// 404/405 (Envelope로 통일)

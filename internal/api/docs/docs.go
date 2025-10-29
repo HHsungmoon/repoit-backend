@@ -83,6 +83,88 @@ const docTemplate = `{
                 }
             }
         },
+        "/owners/academies/{academyId}/courses": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 내 학원 기준으로 생성합니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Owners"
+                ],
+                "summary": "Create course (owner assigns teacher)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateCourseRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.CourseResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/owners/academies/{academyId}/teachers": {
             "get": {
                 "security": [
@@ -536,6 +618,41 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "phone_subowner": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CourseResponse": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateCourseRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "teacher_person_id"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "minLength": 1
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
                     "type": "string"
                 }
             }

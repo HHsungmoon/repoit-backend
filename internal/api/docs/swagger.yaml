@@ -56,6 +56,30 @@ definitions:
     - code
     - name
     type: object
+  Repoit_internal_dto.CourseResponse:
+    properties:
+      academy_id:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      teacher_person_id:
+        type: string
+    type: object
+  Repoit_internal_dto.CreateCourseRequest:
+    properties:
+      name:
+        maxLength: 60
+        minLength: 1
+        type: string
+      teacher_person_id:
+        description: UUID
+        type: string
+    required:
+    - name
+    - teacher_person_id
+    type: object
   Repoit_internal_dto.PeopleDataResponse:
     properties:
       id:
@@ -219,6 +243,56 @@ paths:
       summary: Set role (dev)
       tags:
       - Auth
+  /owners/academies/{academyId}/courses:
+    post:
+      consumes:
+      - application/json
+      description: 오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 내 학원 기준으로 생성합니다.
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.CreateCourseRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.CourseResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Create course (owner assigns teacher)
+      tags:
+      - Owners
   /owners/academies/{academyId}/teachers:
     get:
       description: 학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 "me"를 넣으면 내 학원으로
