@@ -1,3 +1,4 @@
+basePath: /api/v1
 definitions:
   Repoit_internal_core.Envelope:
     properties:
@@ -13,6 +14,97 @@ definitions:
         type: string
       message:
         type: string
+    type: object
+  Repoit_internal_dto.AcademyResponse:
+    properties:
+      code:
+        type: string
+      created_by_admin_id:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      phone_academy:
+        type: string
+      phone_owner:
+        type: string
+      phone_subOwner:
+        description: entity의 json:"phoneSubOwner"와 구분 가능하도록 유지
+        type: string
+    type: object
+  Repoit_internal_dto.AssignAcademyRequest:
+    properties:
+      admin_email:
+        type: string
+      admin_password:
+        type: string
+      code:
+        description: 숫자 6자리
+        type: string
+      name:
+        type: string
+      phone_academy:
+        type: string
+      phone_owner:
+        type: string
+      phone_subowner:
+        type: string
+    required:
+    - admin_email
+    - admin_password
+    - code
+    - name
+    type: object
+  Repoit_internal_dto.PeopleDataResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      oauthKey:
+        type: string
+      phone:
+        type: string
+      provider:
+        $ref: '#/definitions/Repoit_internal_entity.Provider'
+      role:
+        $ref: '#/definitions/Repoit_internal_entity.Role'
+    type: object
+  Repoit_internal_dto.TeacherBrief:
+    properties:
+      is_owner:
+        type: boolean
+      name:
+        type: string
+      person_id:
+        type: string
+      subject:
+        type: string
+    type: object
+  Repoit_internal_dto.TeacherJoinByCodeRequest:
+    properties:
+      code:
+        description: 학원 6자리 코드
+        type: string
+      subject:
+        description: 선택
+        type: string
+    required:
+    - code
+    type: object
+  Repoit_internal_dto.TeacherJoinByCodeResponse:
+    properties:
+      academy_id:
+        type: string
+      academy_name:
+        type: string
+      is_owner:
+        type: boolean
+      person_id:
+        type: string
+      role:
+        $ref: '#/definitions/Repoit_internal_entity.Role'
     type: object
   Repoit_internal_entity.Provider:
     enum:
@@ -30,22 +122,34 @@ definitions:
     x-enum-varnames:
     - RoleTeacher
     - RoleParent
-  internal_api.PeopleMeRes:
+  internal_api_handler.adminBootstrapRequest:
     properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        minLength: 8
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  internal_api_handler.adminResponse:
+    properties:
+      email:
+        type: string
       id:
         type: string
       name:
         type: string
-      oauthKey:
-        type: string
       phone:
         type: string
-      provider:
-        $ref: '#/definitions/Repoit_internal_entity.Provider'
-      role:
-        $ref: '#/definitions/Repoit_internal_entity.Role'
     type: object
-  internal_api.loginPhoneReq:
+  internal_api_handler.loginPhoneReq:
     properties:
       phone:
         description: '예: "010-1234-5678" or normalized'
@@ -53,12 +157,12 @@ definitions:
     required:
     - phone
     type: object
-  internal_api.loginPhoneRes:
+  internal_api_handler.loginPhoneRes:
     properties:
       access_token:
         type: string
     type: object
-  internal_api.setRoleReq:
+  internal_api_handler.setRoleReq:
     properties:
       role:
         allOf:
@@ -71,6 +175,9 @@ definitions:
     type: object
 info:
   contact: {}
+  description: 학원/교사/학생/일지 MVP API
+  title: Repoit API
+  version: "1.0"
 paths:
   /auth/role:
     post:
@@ -83,7 +190,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_api.setRoleReq'
+          $ref: '#/definitions/internal_api_handler.setRoleReq'
       produces:
       - application/json
       responses:
@@ -112,6 +219,47 @@ paths:
       summary: Set role (dev)
       tags:
       - Auth
+  /owners/academies/{academyId}/teachers:
+    get:
+      description: 학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 "me"를 넣으면 내 학원으로
+        조회합니다.
+      parameters:
+      - description: academy UUID or 'me'
+        in: path
+        name: academyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/Repoit_internal_dto.TeacherBrief'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: List teachers in academy (owner only)
+      tags:
+      - Owners
   /people/me:
     get:
       description: JWT의 person_id로 people 정보를 조회합니다.
@@ -125,7 +273,7 @@ paths:
             - $ref: '#/definitions/Repoit_internal_core.Envelope'
             - properties:
                 data:
-                  $ref: '#/definitions/internal_api.PeopleMeRes'
+                  $ref: '#/definitions/Repoit_internal_dto.PeopleDataResponse'
               type: object
         "401":
           description: Unauthorized
@@ -140,6 +288,86 @@ paths:
       summary: Get my people profile
       tags:
       - People
+  /public/admin/academies:
+    post:
+      consumes:
+      - application/json
+      description: 관리자 로그인 없이, 요청 바디에 admin_email/admin_password를 포함해 자격 검증 후 학원을
+        생성합니다.
+      parameters:
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.AssignAcademyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.AcademyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      summary: 관리자가 학원 추가하기
+      tags:
+      - Admin
+  /public/admins/bootstrap:
+    post:
+      consumes:
+      - application/json
+      description: 헤더 X-Admin-Setup-Token 이 일치해야 동작. 관리자 계정 생성 (비번 bcrypt 저장).
+      parameters:
+      - description: setup token
+        in: header
+        name: X-Admin-Setup-Token
+        required: true
+        type: string
+      - description: admin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api_handler.adminBootstrapRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_api_handler.adminResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      summary: Bootstrap admin (one-time)
+      tags:
+      - Admin
   /public/auth/login/phone:
     post:
       consumes:
@@ -151,7 +379,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_api.loginPhoneReq'
+          $ref: '#/definitions/internal_api_handler.loginPhoneReq'
       produces:
       - application/json
       responses:
@@ -162,7 +390,7 @@ paths:
             - $ref: '#/definitions/Repoit_internal_core.Envelope'
             - properties:
                 data:
-                  $ref: '#/definitions/internal_api.loginPhoneRes'
+                  $ref: '#/definitions/internal_api_handler.loginPhoneRes'
               type: object
         "400":
           description: Bad Request
@@ -171,4 +399,57 @@ paths:
       summary: Phone login (dev)
       tags:
       - Auth
+  /teachers/academies/joinByCode:
+    post:
+      consumes:
+      - application/json
+      description: 코드로 academy 조회 후 teacher_profile을 멱등 upsert. JWT의 person_id/role
+        필요.
+      parameters:
+      - description: join by code
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.TeacherJoinByCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.TeacherJoinByCodeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: Join academy by 6-digit code (teacher)
+      tags:
+      - Teacher
+schemes:
+- http
+securityDefinitions:
+  Bearer:
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

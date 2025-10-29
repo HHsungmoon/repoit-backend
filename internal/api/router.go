@@ -31,11 +31,16 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	// ===== Auth 핸들러 주입 =====
 	authH := wireAuthHandlers(db)
 	peopleH := wirePeopleHandlers(db)
+	adminH := wireAdminHandlers(db)
+	teacherH := wireTeacherHandlers(db)
+	ownerH := wireOwnerHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
 	{
 		pub.POST("/auth/login/phone", authH.LoginByPhone)
+		pub.POST("/admins/bootstrap", adminH.BootstrapAdmin)
+		pub.POST("/admin/academies", adminH.CreateAcademyWithAdmin)
 	}
 
 	// 보호 라우트
@@ -54,6 +59,9 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		})
 
 		v1.GET("/people/me", peopleH.GetMyProfile)
+		v1.POST("/teachers/academies/joinByCode", teacherH.JoinByCode)
+
+		v1.GET("/owners/academies/:academyId/teachers", ownerH.ListAcademyTeachers)
 	}
 
 	// 404/405 (Envelope로 통일)
