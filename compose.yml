@@ -1,0 +1,18 @@
+services:
+  myapp:
+    build: .
+    image: myorg/myapp:latest   # (원하면 네임스페이스 바꾸기)
+    container_name: myapp
+    environment:
+      - PORT=8080
+      # - ENV=prod
+      # - DB_URL=...
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

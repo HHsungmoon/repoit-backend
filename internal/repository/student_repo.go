@@ -71,3 +71,14 @@ func (r *StudentRepository) SoftDelete(ctx context.Context, studentID entity.UUI
 		Where("id = ? AND deleted_at IS NULL", studentID[:]).
 		Update("deleted_at", time.Now()).Error
 }
+
+func (r *StudentRepository) FindByID(ctx context.Context, id entity.UUID) (*entity.Student, error) {
+	var s entity.Student
+	err := r.DB.WithContext(ctx).
+		Where("id = ? AND deleted_at IS NULL", id[:]).
+		First(&s).Error
+	if err == gorm.ErrRecordNotFound {
+		return nil, nil
+	}
+	return &s, err
+}

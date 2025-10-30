@@ -60,3 +60,35 @@ func wireOwnerStudentHandlers(db *gorm.DB) *handler.OwnerStudentHandlers {
 		TPRepo: tr,
 	}
 }
+
+func wireOwnerEnrollmentHandlers(db *gorm.DB) *handler.OwnerEnrollmentHandlers {
+	tr := repository.NewTeacherProfileRepository(db)
+	cr := repository.NewCourseRepository(db)
+	sr := repository.NewStudentRepository(db)
+	er := repository.NewEnrollmentRepository(db)
+	es := service.NewEnrollmentService(er, cr, sr, tr)
+	return &handler.OwnerEnrollmentHandlers{
+		Svc: es,
+		TP:  tr,
+	}
+}
+func wireTeacherSchedulesHandlers(db *gorm.DB) *handler.TeacherSchedulesHandlers {
+	cr := repository.NewCourseRepository(db) // 이미 있으면 재사용
+	sr := repository.NewCourseScheduleRepository(db)
+	ts := service.NewTeacherScheduleService(cr, sr)
+	return &handler.TeacherSchedulesHandlers{Svc: ts}
+}
+
+func wireTeacherCoursesHandlers(db *gorm.DB) *handler.TeacherCoursesHandlers {
+	cr := repository.NewCourseRepository(db)
+	ts := service.NewTeacherCourseService(cr)
+	return &handler.TeacherCoursesHandlers{Svc: ts}
+}
+
+func wireTeacherHomeworksHandlers(db *gorm.DB) *handler.TeacherHomeworksHandlers {
+	cr := repository.NewCourseRepository(db)
+	er := repository.NewEnrollmentRepository(db)
+	hr := repository.NewHomeworkRepository(db)
+	sv := service.NewTeacherHomeworkService(cr, er, hr)
+	return &handler.TeacherHomeworksHandlers{Svc: sv}
+}
