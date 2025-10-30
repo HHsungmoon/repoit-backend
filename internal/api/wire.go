@@ -92,3 +92,11 @@ func wireTeacherHomeworksHandlers(db *gorm.DB) *handler.TeacherHomeworksHandlers
 	sv := service.NewTeacherHomeworkService(cr, er, hr)
 	return &handler.TeacherHomeworksHandlers{Svc: sv}
 }
+
+func wireTeacherJournalsWeekHandlers(db *gorm.DB) *handler.TeacherJournalsWeekHandlers {
+	cr := repository.NewCourseRepository(db)
+	er := repository.NewEnrollmentRepository(db)
+	jr := repository.NewJournalWeekRepository(db)
+	sv := service.NewTeacherJournalWeekService(cr, er, jr)
+	return &handler.TeacherJournalsWeekHandlers{Svc: sv}
+}

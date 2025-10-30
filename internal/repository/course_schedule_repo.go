@@ -84,3 +84,8 @@ func (r *CourseScheduleRepository) SoftDelete(ctx context.Context, id entity.UUI
 		Where("id = ? AND deleted_at IS NULL", id[:]).
 		Update("deleted_at", time.Now()).Error
 }
+
+type CourseScheduleRow struct {
+	ID       entity.UUID
+	CourseID entity.UUID
+}
