@@ -34,6 +34,14 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	adminH := wireAdminHandlers(db)
 	teacherH := wireTeacherHandlers(db)
 	ownerH := wireOwnerHandlers(db)
+	ownerCourseH := wireOwnerCourseHandlers(db)
+	ownerStuH := wireOwnerStudentHandlers(db)
+	ownerEnrollH := wireOwnerEnrollmentHandlers(db)
+	teacherSchH := wireTeacherSchedulesHandlers(db)
+	teacherHW := wireTeacherHomeworksHandlers(db)
+	teacherCoursesH := wireTeacherCoursesHandlers(db)
+	teacherJW := wireTeacherJournalsWeekHandlers(db)
+	teacherJM := wireTeacherJournalsMonthHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -62,6 +70,37 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		v1.POST("/teachers/academies/joinByCode", teacherH.JoinByCode)
 
 		v1.GET("/owners/academies/:academyId/teachers", ownerH.ListAcademyTeachers)
+		v1.POST("/owners/academies/:academyId/courses", ownerCourseH.CreateCourse)
+
+		// 학생 CRUD (오너 전용, academyId는 UUID 또는 "me")
+		v1.POST("/owners/academies/:academyId/students", ownerStuH.Create)
+		v1.GET("/owners/academies/:academyId/students", ownerStuH.List)
+		v1.PATCH("/owners/academies/:academyId/students/:studentId", ownerStuH.Update)
+		v1.DELETE("/owners/academies/:academyId/students/:studentId", ownerStuH.Delete)
+
+		// 3) 수강 등록/해지
+		v1.POST("/owners/courses/:courseId/enrollments", ownerEnrollH.Enroll)
+		v1.DELETE("/owners/courses/:courseId/enrollments/:studentId", ownerEnrollH.Unenroll)
+
+		// 1) 반복 일정 생성, 단일 일정 생성, 수정
+		v1.POST("/teachers/courses/:courseId/schedules:repeat", teacherSchH.CreateRepeat)
+		v1.POST("/teachers/courses/:courseId/schedules", teacherSchH.CreateSingle)
+		v1.PATCH("/teachers/schedules/:scheduleId", teacherSchH.UpdateSingle)
+		v1.GET("/teachers/courses", teacherCoursesH.ListMine) // 9-4 추가
+
+		//
+		v1.POST("/teachers/courses/:courseId/homeworks", teacherHW.Create)                                    // 과제 등록
+		v1.PATCH("/teachers/homeworks/:homeworkId", teacherHW.Update)                                         // 과제 수정
+		v1.PATCH("/teachers/homeworks/:homeworkId/submissions/:studentId/toggle", teacherHW.ToggleSubmission) // 과제 제출 체크
+		v1.GET("/teachers/courses/:courseId/homeworks", teacherHW.ListByMonth)
+
+		// 주간, 월간 학생일지 생성 (담당 교사)
+		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.Create)
+		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.ListByMonth)
+
+		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Create)
+		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Get)
+
 	}
 
 	// 404/405 (Envelope로 통일)

@@ -49,7 +49,7 @@ func toAdminResponse(a *entity.Admin) adminResponse {
 
 // @Summary      Bootstrap admin (one-time)
 // @Description  헤더 X-Admin-Setup-Token 이 일치해야 동작. 관리자 계정 생성 (비번 bcrypt 저장).
-// @Tags         Admin
+// @Tags         2. Admin
 // @Accept       json
 // @Produce      json
 // @Param        X-Admin-Setup-Token header string true "setup token"
@@ -84,7 +84,7 @@ func (h *AdminHandlers) BootstrapAdmin(c *gin.Context) {
 
 // @Summary      관리자가 학원 추가하기
 // @Description  관리자 로그인 없이, 요청 바디에 admin_email/admin_password를 포함해 자격 검증 후 학원을 생성합니다.
-// @Tags         Admin
+// @Tags         2. Admin
 // @Accept       json
 // @Produce      json
 // @Param        body body dto.AssignAcademyRequest true "payload"

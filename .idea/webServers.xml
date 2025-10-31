@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="8fe9ee75-cf67-467c-9f58-38edf0b0ffe8" name="repoit">
+        <fileTransfer accessType="SFTP" host="49.50.132.144" port="22" sshConfigId="598c06f9-4155-45c9-80bb-87b573ce79ad" sshConfig="root@49.50.132.144:22 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

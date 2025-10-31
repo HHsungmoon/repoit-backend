@@ -12,9 +12,9 @@ type OwnerHandlers struct {
 	Svc *service.TeacherService
 }
 
-// @Summary     List teachers in academy (owner only)
+// @Summary     학원에 소속한 선생님 모두 조회
 // @Description 학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 "me"를 넣으면 내 학원으로 조회합니다.
-// @Tags        Owners
+// @Tags        3. Owners
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"
 // @Success     200 {object} core.Envelope{data=[]Repoit_internal_dto.TeacherBrief}

@@ -30,7 +30,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Auth"
+                    "1. Auth"
                 ],
                 "summary": "Set role (dev)",
                 "parameters": [
@@ -83,6 +83,377 @@ const docTemplate = `{
                 }
             }
         },
+        "/owners/academies/{academyId}/courses": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 오너 학원 기준으로 생성합니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "4. Owners-\u003eStudent"
+                ],
+                "summary": "코스생성 (owner assigns teacher)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateCourseRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.CourseResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/owners/academies/{academyId}/students": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "4. Owners-\u003eStudent"
+                ],
+                "summary": "학원소속 학생 목록 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "4. Owners-\u003eStudent"
+                ],
+                "summary": "학원에 신규 학생 등록",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/owners/academies/{academyId}/students/{studentId}": {
+            "delete": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "4. Owners-\u003eStudent"
+                ],
+                "summary": "학원에 등록된 학생 정보 삭제",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "4. Owners-\u003eStudent"
+                ],
+                "summary": "학원 소속 학생 정보 수정",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "academy UUID or 'me'",
+                        "name": "academyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.UpdateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/owners/academies/{academyId}/teachers": {
             "get": {
                 "security": [
@@ -95,9 +466,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Owners"
+                    "3. Owners"
                 ],
-                "summary": "List teachers in academy (owner only)",
+                "summary": "학원에 소속한 선생님 모두 조회",
                 "parameters": [
                     {
                         "type": "string",
@@ -150,6 +521,152 @@ const docTemplate = `{
                 }
             }
         },
+        "/owners/courses/{courseId}/enrollments": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "코스 소속 학원의 오너만 등록 가능. 학생과 코스는 같은 학원에 속해야 합니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "3. Owners"
+                ],
+                "summary": "학원의 학생을 수업에 등록",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.EnrollStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.EnrollmentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/owners/courses/{courseId}/enrollments/{studentId}": {
+            "delete": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "3. Owners"
+                ],
+                "summary": "학원의 학생을 수업에서 삭제(등록취소)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/people/me": {
             "get": {
                 "security": [
@@ -157,14 +674,14 @@ const docTemplate = `{
                         "Bearer": []
                     }
                 ],
-                "description": "JWT의 person_id로 people 정보를 조회합니다.",
+                "description": "JWT의 person_id로 내 People 프로필을 조회합니다.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "People"
+                    "1. Auth"
                 ],
-                "summary": "Get my people profile",
+                "summary": "내 프로필 조회",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -209,7 +726,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin"
+                    "2. Admin"
                 ],
                 "summary": "관리자가 학원 추가하기",
                 "parameters": [
@@ -273,7 +790,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin"
+                    "2. Admin"
                 ],
                 "summary": "Bootstrap admin (one-time)",
                 "parameters": [
@@ -338,7 +855,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Auth"
+                    "1. Auth"
                 ],
                 "summary": "Phone login (dev)",
                 "parameters": [
@@ -395,9 +912,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Teacher"
+                    "1. Auth"
                 ],
-                "summary": "Join academy by 6-digit code (teacher)",
+                "summary": "학원 코드로 합류 (교사)",
                 "parameters": [
                     {
                         "description": "join by code",
@@ -422,6 +939,878 @@ const docTemplate = `{
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/Repoit_internal_dto.TeacherJoinByCodeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "JWT의 person_id와 course.teacher_person_id가 일치하는 코스 목록을 반환합니다.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "5. Teachers-Courses"
+                ],
+                "summary": "내 코스 목록 조회 (담당 교사)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/Repoit_internal_dto.CourseBrief"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/homeworks": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "코스 담당 교사만 생성 가능. 생성 시점의 수강 학생 전원에 homework_submissions가 생성됩니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "6. Teachers-homework"
+                ],
+                "summary": "과제 생성 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateHomeworkRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.HomeworkResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/schedules": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "5. Teachers-Courses"
+                ],
+                "summary": "수업 단일일정 생성",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateScheduleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.ScheduleResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/schedules:repeat": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "기간+요일+시간으로 하루 단위 회차를 반복 생성합니다. 이미 존재하는 날짜는 건너뜁니다.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "5. Teachers-Courses"
+                ],
+                "summary": "수업시간 반복 생성.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateRepeatSchedulesRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.CreateRepeatSchedulesResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/students/{studentId}/journals/month": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "tags": [
+                    "Teacher/JournalMonth"
+                ],
+                "summary": "월간 학생일지 조회 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM",
+                        "name": "month_ym",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.JournalMonthResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "tags": [
+                    "Teacher/JournalMonth"
+                ],
+                "summary": "월간 학생일지 생성 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateMonthJournalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.JournalMonthResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/students/{studentId}/journals/week": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "tags": [
+                    "Teacher/JournalWeek"
+                ],
+                "summary": "주간 학생일지 월간 조회(담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-01",
+                        "name": "month_start",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/Repoit_internal_dto.JournalWeekResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "스케줄 무관. 특정 코스 내 특정 학생의 해당 주 금요일 기준 일지를 생성합니다. (student_id, course_id, week_ending_date 유니크)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Teacher/JournalWeek"
+                ],
+                "summary": "주간 학생일지 생성 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.CreateWeekJournalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.JournalWeekResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/homeworks/{homeworkId}": {
+            "patch": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "6. Teachers-homework"
+                ],
+                "summary": "과제 수정 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "homework UUID",
+                        "name": "homeworkId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.UpdateHomeworkRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.HomeworkResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/homeworks/{homeworkId}/submissions/{studentId}:toggle": {
+            "patch": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "현재 값이 false면 true(+submitted_at=now), true면 false(+submitted_at=null)로 토글합니다.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "6. Teachers-homework"
+                ],
+                "summary": "학생의 과제 제출 체크 (담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "homework UUID",
+                        "name": "homeworkId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.HomeworkSubmissionItem"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/schedules/{scheduleId}": {
+            "patch": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "5. Teachers-Courses"
+                ],
+                "summary": "일정 1개 시간/날짜 수정",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "schedule UUID",
+                        "name": "scheduleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_dto.UpdateScheduleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.ScheduleResponse"
                                         }
                                     }
                                 }
@@ -540,6 +1929,333 @@ const docTemplate = `{
                 }
             }
         },
+        "Repoit_internal_dto.CourseBrief": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CourseResponse": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateCourseRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "teacher_person_id"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "minLength": 1
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateHomeworkRequest": {
+            "type": "object",
+            "required": [
+                "content",
+                "hw_date"
+            ],
+            "properties": {
+                "content": {
+                    "description": "과제/수업 내용",
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "hw_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 200
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateMonthJournalRequest": {
+            "type": "object",
+            "required": [
+                "month_start"
+            ],
+            "properties": {
+                "month_start": {
+                    "description": "YYYY-MM-01",
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 1000
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateRepeatSchedulesRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "end_time",
+                "start_date",
+                "start_time",
+                "weekdays"
+            ],
+            "properties": {
+                "end_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "end_time": {
+                    "description": "HH:MM 혹은 HH:MM:SS",
+                    "type": "string"
+                },
+                "start_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "start_time": {
+                    "description": "HH:MM 혹은 HH:MM:SS",
+                    "type": "string"
+                },
+                "weekdays": {
+                    "description": "요일: 1=Mon ... 7=Sun (예: 매주 화요일이면 [2])",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateRepeatSchedulesResponse": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer"
+                },
+                "dates": {
+                    "description": "생성된 날짜 리스트(옵션)",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "skipped": {
+                    "description": "이미 존재해서 건너뛴 날짜 수",
+                    "type": "integer"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateScheduleRequest": {
+            "type": "object",
+            "required": [
+                "class_date",
+                "end_time",
+                "start_time"
+            ],
+            "properties": {
+                "class_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "end_time": {
+                    "description": "HH:MM[:SS]",
+                    "type": "string"
+                },
+                "homework_title": {
+                    "description": "nullable",
+                    "type": "string"
+                },
+                "start_time": {
+                    "description": "HH:MM[:SS]",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateStudentRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "name",
+                "teacher_person_id"
+            ],
+            "properties": {
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CreateWeekJournalRequest": {
+            "type": "object",
+            "required": [
+                "week_ending_date"
+            ],
+            "properties": {
+                "note": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "week_ending_date": {
+                    "description": "YYYY-MM-DD (금요일)",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.EnrollStudentRequest": {
+            "type": "object",
+            "required": [
+                "student_id"
+            ],
+            "properties": {
+                "student_id": {
+                    "description": "UUID",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.EnrollmentResponse": {
+            "type": "object",
+            "properties": {
+                "course_id": {
+                    "type": "string"
+                },
+                "joined_at": {
+                    "description": "RFC3339",
+                    "type": "string"
+                },
+                "student_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.HomeworkResponse": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "course_id": {
+                    "type": "string"
+                },
+                "hw_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.HomeworkSubmissionItem": {
+            "type": "object",
+            "properties": {
+                "student_id": {
+                    "type": "string"
+                },
+                "submitted": {
+                    "type": "boolean"
+                },
+                "submitted_at": {
+                    "description": "RFC3339 등 문자열로 반환",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.JournalMonthResponse": {
+            "type": "object",
+            "properties": {
+                "course_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "month_start": {
+                    "description": "YYYY-MM-01",
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "student_id": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.JournalWeekResponse": {
+            "type": "object",
+            "properties": {
+                "course_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "student_id": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "week_ending_date": {
+                    "type": "string"
+                }
+            }
+        },
         "Repoit_internal_dto.PeopleDataResponse": {
             "type": "object",
             "properties": {
@@ -560,6 +2276,57 @@ const docTemplate = `{
                 },
                 "role": {
                     "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_dto.ScheduleResponse": {
+            "type": "object",
+            "properties": {
+                "canceled": {
+                    "type": "boolean"
+                },
+                "class_date": {
+                    "type": "string"
+                },
+                "course_id": {
+                    "type": "string"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "homework_title": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "start_time": {
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.StudentResponse": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
                 }
             }
         },
@@ -613,6 +2380,68 @@ const docTemplate = `{
                 },
                 "role": {
                     "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_dto.UpdateHomeworkRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "hw_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "note": {
+                    "description": "nil=변경없음, \"\"=빈문자 저장",
+                    "type": "string",
+                    "maxLength": 200
+                }
+            }
+        },
+        "Repoit_internal_dto.UpdateScheduleRequest": {
+            "type": "object",
+            "properties": {
+                "canceled": {
+                    "description": "취소 플래그",
+                    "type": "boolean"
+                },
+                "class_date": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "homework_title": {
+                    "description": "nullable set/clear",
+                    "type": "string"
+                },
+                "start_time": {
+                    "description": "HH:MM[:SS]",
+                    "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.UpdateStudentRequest": {
+            "type": "object",
+            "properties": {
+                "birth": {
+                    "description": "\"YYYY-MM-DD\"",
+                    "type": "string"
+                },
+                "code": {
+                    "description": "len=6",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teacher_person_id": {
+                    "description": "UUID",
+                    "type": "string"
                 }
             }
         },

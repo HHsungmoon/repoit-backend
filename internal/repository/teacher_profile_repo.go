@@ -101,3 +101,13 @@ func (r *TeacherProfileRepository) FindOwnerAcademyIDByPerson(ctx context.Contex
 	var zero entity.UUID
 	return out.AcademyID, out.AcademyID != zero, nil
 }
+
+// 특정 교사가 해당 academy에 소속되어 있는지?
+func (r *TeacherProfileRepository) ExistsInAcademy(ctx context.Context, personID, academyID entity.UUID) (bool, error) {
+	var n int64
+	err := r.DB.WithContext(ctx).
+		Table("teacher_profile").
+		Where("person_id = ? AND academy_id = ? AND deleted_at IS NULL", personID[:], academyID[:]).
+		Count(&n).Error
+	return n > 0, err
+}

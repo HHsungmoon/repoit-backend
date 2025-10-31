@@ -23,7 +23,6 @@ VALUES
 ON DUPLICATE KEY UPDATE id = id;
 
 -- 2) PEOPLE (TEACHERS) — 총 10명
--- 기본 3명
 INSERT INTO people (id, role, name, phone)
 VALUES
     (UNHEX(REPLACE('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','-','')), 'TEACHER', '홍길동', '010-9999-0001'),
