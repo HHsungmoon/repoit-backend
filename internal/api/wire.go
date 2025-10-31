@@ -32,13 +32,6 @@ func wireAdminHandlers(db *gorm.DB) *handler.AdminHandlers {
 	return &handler.AdminHandlers{Svc: as}
 }
 
-func wireOwnerHandlers(db *gorm.DB) *handler.OwnerHandlers {
-	ar := repository.NewAcademyRepository(db)
-	tr := repository.NewTeacherProfileRepository(db)
-	ts := service.NewTeacherService(db, ar, tr)
-	return &handler.OwnerHandlers{Svc: ts}
-}
-
 func wireOwnerCourseHandlers(db *gorm.DB) *handler.OwnerCourseHandlers {
 	tr := repository.NewTeacherProfileRepository(db)
 	cr := repository.NewCourseRepository(db)
@@ -59,17 +52,6 @@ func wireOwnerStudentHandlers(db *gorm.DB) *handler.OwnerStudentHandlers {
 	}
 }
 
-func wireOwnerEnrollmentHandlers(db *gorm.DB) *handler.OwnerEnrollmentHandlers {
-	tr := repository.NewTeacherProfileRepository(db)
-	cr := repository.NewCourseRepository(db)
-	sr := repository.NewStudentRepository(db)
-	er := repository.NewEnrollmentRepository(db)
-	es := service.NewEnrollmentService(er, cr, sr, tr)
-	return &handler.OwnerEnrollmentHandlers{
-		Svc: es,
-		TP:  tr,
-	}
-}
 func wireTeacherSchedulesHandlers(db *gorm.DB) *handler.TeacherSchedulesHandlers {
 	cr := repository.NewCourseRepository(db) // 이미 있으면 재사용
 	sr := repository.NewCourseScheduleRepository(db)
@@ -97,13 +79,4 @@ func wireTeacherJournalsWeekHandlers(db *gorm.DB) *handler.TeacherJournalsWeekHa
 	jr := repository.NewJournalWeekRepository(db)
 	sv := service.NewTeacherJournalWeekService(cr, er, jr)
 	return &handler.TeacherJournalsWeekHandlers{Svc: sv}
-}
-
-func wireTeacherJournalsMonthHandlers(db *gorm.DB) *handler.TeacherJournalsMonthHandlers {
-	cr := repository.NewCourseRepository(db)
-	er := repository.NewEnrollmentRepository(db)
-	jmr := repository.NewJournalMonthRepository(db)
-
-	svc := service.NewTeacherJournalMonthService(cr, er, jmr)
-	return &handler.TeacherJournalsMonthHandlers{Svc: svc}
 }

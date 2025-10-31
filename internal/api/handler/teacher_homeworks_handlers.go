@@ -69,7 +69,7 @@ func (h *TeacherHomeworksHandlers) Create(c *gin.Context) {
 		CourseID: row.CourseID.String(),
 		HwDate:   row.HwDate,
 		Content:  row.Content,
-		Note:     row.Note,
+		HwTitle:  row.Note,
 	})
 }
 
@@ -128,7 +128,7 @@ func (h *TeacherHomeworksHandlers) Update(c *gin.Context) {
 		CourseID: row.CourseID.String(),
 		HwDate:   row.HwDate,
 		Content:  row.Content,
-		Note:     row.Note,
+		HwTitle:  row.Note,
 	})
 }
 

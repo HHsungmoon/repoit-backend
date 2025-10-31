@@ -62,11 +62,13 @@ func (r *HomeworkRepository) CreateSubmissions(ctx context.Context, hwID entity.
 	rows := make([]map[string]any, 0, len(studentIDs))
 	for _, sid := range studentIDs {
 		rows = append(rows, map[string]any{
-			"homework_id":  hwID[:],
-			"student_id":   sid[:],
-			"submitted":    false,
-			"submitted_at": nil,
-			"deleted_at":   nil,
+			"homework_id":      hwID[:],
+			"student_id":       sid[:],
+			"has_private_hw":   false,
+			"private_hw_title": nil,
+			"submitted":        false,
+			"submitted_at":     nil,
+			"deleted_at":       nil,
 		})
 	}
 	return r.DB.WithContext(ctx).Table("homework_submissions").Create(&rows).Error
@@ -163,18 +165,24 @@ func (r *HomeworkRepository) ListSubmissionsByHomeworkIDs(
 	}
 
 	type row struct {
-		HwID        []byte  `gorm:"column:homework_id"`
-		StudentID   []byte  `gorm:"column:student_id"`
-		Submitted   bool    `gorm:"column:submitted"`
-		SubmittedAt *string `gorm:"column:submitted_at"`
+		HwID           []byte  `gorm:"column:homework_id"`
+		StudentID      []byte  `gorm:"column:student_id"`
+		Submitted      bool    `gorm:"column:submitted"`
+		SubmittedAt    *string `gorm:"column:submitted_at"`
+		HasPrivateHW   bool    `gorm:"column:has_private_hw"`
+		PrivateHWTitle *string `gorm:"column:private_hw_title"`
 	}
 	var rows []row
 
 	tx := r.DB.WithContext(ctx).
 		Table("homework_submissions hs").
 		Select(`
-            hs.homework_id, hs.student_id, hs.submitted,
-            DATE_FORMAT(hs.submitted_at, '%Y-%m-%d %H:%i:%s') as submitted_at`).
+            hs.homework_id,
+            hs.student_id,
+            hs.submitted,
+            DATE_FORMAT(hs.submitted_at, '%Y-%m-%d %H:%i:%s') AS submitted_at,
+            hs.has_private_hw,
+            hs.private_hw_title`).
 		Where("hs.deleted_at IS NULL AND hs.homework_id IN ?", idBytes).
 		Order("hs.homework_id ASC, hs.student_id ASC").
 		Scan(&rows)
@@ -198,6 +206,8 @@ func (r *HomeworkRepository) ListSubmissionsByHomeworkIDs(
 				}
 				return rrow.SubmittedAt
 			}(),
+			HasPrivateHw:   rrow.HasPrivateHW,
+			PrivateHwTitle: rrow.PrivateHWTitle,
 		})
 	}
 	return result, nil

@@ -60,7 +60,7 @@ func (s *TeacherHomeworkService) Create(ctx context.Context, teacherPID, courseI
 		"course_id":                    courseID[:],
 		"content":                      req.Content,
 		"hw_date":                      req.HwDate,
-		"note":                         req.Note,
+		"hw_title":                     req.HwTitle,
 		"created_by_teacher_person_id": teacherPID[:],
 		"created_at":                   time.Now(),
 		"updated_at":                   time.Now(),
@@ -104,8 +104,8 @@ func (s *TeacherHomeworkService) Update(ctx context.Context, teacherPID, homewor
 		}
 		fields["hw_date"] = *req.HwDate
 	}
-	if req.Note != nil {
-		fields["note"] = req.Note // nil=변경없음, ""=저장
+	if req.HwTitle != nil {
+		fields["note"] = req.HwTitle // nil=변경없음, ""=저장
 	}
 	if err := s.HWs.UpdateFields(ctx, homeworkID, fields); err != nil {
 		return nil, err
@@ -217,7 +217,7 @@ func (s *TeacherHomeworkService) ListByMonth(
 			CourseID:    hw.CourseID.String(),
 			HwDate:      hw.HwDate,
 			Content:     hw.Content,
-			Note:        hw.Note,
+			HwTitle:     hw.Hwtitle,
 			Submissions: subMap[hw.ID], // 과제별 제출 리스트
 		})
 	}

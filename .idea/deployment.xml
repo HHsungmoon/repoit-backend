@@ -6,7 +6,7 @@
       <paths name="repoit">
         <serverdata>
           <mappings>
-            <mapping deploy="/root/repoit" local="$PROJECT_DIR$" web="/" />
+            <mapping local="$PROJECT_DIR$" web="/" />
           </mappings>
         </serverdata>
       </paths>

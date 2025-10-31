@@ -92,89 +92,34 @@ definitions:
   Repoit_internal_dto.CreateHomeworkRequest:
     properties:
       content:
-        description: 과제/수업 내용
-        maxLength: 50
+        description: 과제 내용(200자)
+        maxLength: 200
         type: string
       hw_date:
         description: YYYY-MM-DD
         type: string
-      note:
+      hw_title:
+        description: 과제 제목/메모성 타이틀
         maxLength: 200
         type: string
     required:
     - content
     - hw_date
     type: object
-  Repoit_internal_dto.CreateMonthJournalRequest:
-    properties:
-      month_start:
-        description: YYYY-MM-01
-        type: string
-      note:
-        maxLength: 1000
-        type: string
-      summary:
-        maxLength: 1000
-        type: string
-    required:
-    - month_start
-    type: object
-  Repoit_internal_dto.CreateRepeatSchedulesRequest:
-    properties:
-      end_date:
-        description: YYYY-MM-DD
-        type: string
-      end_time:
-        description: HH:MM 혹은 HH:MM:SS
-        type: string
-      start_date:
-        description: YYYY-MM-DD
-        type: string
-      start_time:
-        description: HH:MM 혹은 HH:MM:SS
-        type: string
-      weekdays:
-        description: '요일: 1=Mon ... 7=Sun (예: 매주 화요일이면 [2])'
-        items:
-          type: integer
-        minItems: 1
-        type: array
-    required:
-    - end_date
-    - end_time
-    - start_date
-    - start_time
-    - weekdays
-    type: object
-  Repoit_internal_dto.CreateRepeatSchedulesResponse:
-    properties:
-      created:
-        type: integer
-      dates:
-        description: 생성된 날짜 리스트(옵션)
-        items:
-          type: string
-        type: array
-      skipped:
-        description: 이미 존재해서 건너뛴 날짜 수
-        type: integer
-    type: object
   Repoit_internal_dto.CreateScheduleRequest:
     properties:
-      class_date:
-        description: YYYY-MM-DD
-        type: string
+      class_day:
+        maximum: 7
+        minimum: 1
+        type: integer
       end_time:
-        description: HH:MM[:SS]
-        type: string
-      homework_title:
-        description: nullable
+        description: '"HH:MM[:SS]"'
         type: string
       start_time:
-        description: HH:MM[:SS]
+        description: '"HH:MM[:SS]"'
         type: string
     required:
-    - class_date
+    - class_day
     - end_time
     - start_time
     type: object
@@ -211,6 +156,23 @@ definitions:
     required:
     - week_ending_date
     type: object
+  Repoit_internal_dto.DeleteScheduleRequest:
+    properties:
+      class_day:
+        maximum: 7
+        minimum: 1
+        type: integer
+      end_time:
+        description: '"HH:MM[:SS]"'
+        type: string
+      start_time:
+        description: '"HH:MM[:SS]"'
+        type: string
+    required:
+    - class_day
+    - end_time
+    - start_time
+    type: object
   Repoit_internal_dto.EnrollStudentRequest:
     properties:
       student_id:
@@ -237,36 +199,42 @@ definitions:
         type: string
       hw_date:
         type: string
-      id:
+      hw_title:
         type: string
-      note:
+      id:
         type: string
     type: object
   Repoit_internal_dto.HomeworkSubmissionItem:
     properties:
+      has_private_hw:
+        type: boolean
+      private_hw_title:
+        type: string
       student_id:
         type: string
       submitted:
         type: boolean
       submitted_at:
-        description: RFC3339 등 문자열로 반환
         type: string
     type: object
-  Repoit_internal_dto.JournalMonthResponse:
+  Repoit_internal_dto.HomeworkWithSubmissions:
     properties:
+      content:
+        type: string
       course_id:
+        type: string
+      hw_date:
+        description: '"YYYY-MM-DD"'
+        type: string
+      hw_title:
         type: string
       id:
         type: string
-      month_start:
-        description: YYYY-MM-01
-        type: string
-      note:
-        type: string
-      student_id:
-        type: string
-      summary:
-        type: string
+      submissions:
+        description: 각 과제에 대한 학생 제출 상태 리스트
+        items:
+          $ref: '#/definitions/Repoit_internal_dto.HomeworkSubmissionItem'
+        type: array
     type: object
   Repoit_internal_dto.JournalWeekResponse:
     properties:
@@ -298,17 +266,30 @@ definitions:
       role:
         $ref: '#/definitions/Repoit_internal_entity.Role'
     type: object
+  Repoit_internal_dto.ScheduleKey:
+    properties:
+      class_day:
+        maximum: 7
+        minimum: 1
+        type: integer
+      end_time:
+        description: '"HH:MM[:SS]"'
+        type: string
+      start_time:
+        description: '"HH:MM[:SS]"'
+        type: string
+    required:
+    - class_day
+    - end_time
+    - start_time
+    type: object
   Repoit_internal_dto.ScheduleResponse:
     properties:
-      canceled:
-        type: boolean
-      class_date:
-        type: string
+      class_day:
+        type: integer
       course_id:
         type: string
       end_time:
-        type: string
-      homework_title:
         type: string
       id:
         type: string
@@ -370,32 +351,25 @@ definitions:
   Repoit_internal_dto.UpdateHomeworkRequest:
     properties:
       content:
-        maxLength: 50
+        maxLength: 200
         type: string
       hw_date:
         description: YYYY-MM-DD
         type: string
-      note:
+      hw_title:
         description: nil=변경없음, ""=빈문자 저장
         maxLength: 200
         type: string
     type: object
   Repoit_internal_dto.UpdateScheduleRequest:
     properties:
-      canceled:
-        description: 취소 플래그
-        type: boolean
-      class_date:
-        description: YYYY-MM-DD
-        type: string
-      end_time:
-        type: string
-      homework_title:
-        description: nullable set/clear
-        type: string
-      start_time:
-        description: HH:MM[:SS]
-        type: string
+      from:
+        $ref: '#/definitions/Repoit_internal_dto.ScheduleKey'
+      to:
+        $ref: '#/definitions/Repoit_internal_dto.ScheduleKey'
+    required:
+    - from
+    - to
     type: object
   Repoit_internal_dto.UpdateStudentRequest:
     properties:
@@ -488,7 +462,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: JWT의 person_id로 role = TEACHER|PARENT 저장. 이후 보호 라우트 접근 가능.
+      description: JWT의 person_id로 role = TEACHER|PARENT 저장. 이후 보호 라우트 접근에 사용됩니다.
       parameters:
       - description: role
         in: body
@@ -521,14 +495,14 @@ paths:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: Set role (dev)
+      summary: 역할 저장 (개발용)
       tags:
-      - 1. Auth
+      - 01. Auth
   /owners/academies/{academyId}/courses:
     post:
       consumes:
       - application/json
-      description: 오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 오너 학원 기준으로 생성합니다.
+      description: 학원 오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 내 학원 기준으로 생성합니다.
       parameters:
       - description: academy UUID or 'me'
         in: path
@@ -571,9 +545,9 @@ paths:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: 코스생성 (owner assigns teacher)
+      summary: 코스 생성 (오너가 담당 교사 지정)
       tags:
-      - 4. Owners->Student
+      - 03. Owner-Courses
   /owners/academies/{academyId}/students:
     get:
       parameters:
@@ -753,8 +727,7 @@ paths:
       - 4. Owners->Student
   /owners/academies/{academyId}/teachers:
     get:
-      description: 학원 오너가 해당 학원 소속 모든 교사 목록을 조회합니다. academyId 대신 "me"를 넣으면 내 학원으로
-        조회합니다.
+      description: 학원 오너가 해당 학원 소속 모든 교사를 조회합니다. academyId가 'me'면 내 학원 기준으로 조회합니다.
       parameters:
       - description: academy UUID or 'me'
         in: path
@@ -789,14 +762,14 @@ paths:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: 학원에 소속한 선생님 모두 조회
+      summary: 학원 교사 목록 조회 (오너)
       tags:
-      - 3. Owners
+      - 03. Owner-Courses
   /owners/courses/{courseId}/enrollments:
     post:
       consumes:
       - application/json
-      description: 코스 소속 학원의 오너만 등록 가능. 학생과 코스는 같은 학원에 속해야 합니다.
+      description: 코스 소속 학원의 오너만 등록 가능. 학생과 코스는 같은 학원이어야 합니다.
       parameters:
       - description: course UUID
         in: path
@@ -837,13 +810,18 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: 학원의 학생을 수업에 등록
+      summary: 수강 등록 (오너)
       tags:
-      - 3. Owners
+      - 03. Owner-Courses
   /owners/courses/{courseId}/enrollments/{studentId}:
     delete:
+      description: 코스에서 학생의 수강을 해지합니다.
       parameters:
       - description: course UUID
         in: path
@@ -880,12 +858,12 @@ paths:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: 학원의 학생을 수업에서 삭제(등록취소)
+      summary: 수강 해지 (오너)
       tags:
-      - 3. Owners
+      - 03. Owner-Courses
   /people/me:
     get:
-      description: JWT의 person_id로 내 People 프로필을 조회합니다.
+      description: JWT의 person_id로 People 프로필을 조회합니다.
       produces:
       - application/json
       responses:
@@ -910,7 +888,7 @@ paths:
       - Bearer: []
       summary: 내 프로필 조회
       tags:
-      - 1. Auth
+      - 01. Auth
   /public/admin/academies:
     post:
       consumes:
@@ -995,7 +973,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: people upsert(phone) 후 JWT 발급. 성공 시 access_token만 반환.
+      description: People을 phone 기준 upsert하고 JWT(7일, 개발용)를 발급합니다.
       parameters:
       - description: phone
         in: body
@@ -1019,14 +997,14 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
-      summary: Phone login (dev)
+      summary: 휴대폰 로그인 (개발용)
       tags:
-      - 1. Auth
+      - 01. Auth
   /teachers/academies/joinByCode:
     post:
       consumes:
       - application/json
-      description: 코드로 academy 조회 후 teacher_profile을 멱등 upsert. JWT의 person_id/role
+      description: 6자리 코드로 academy를 조회하고 teacher_profile을 멱등 upsert합니다. JWT의 person_id/role
         필요.
       parameters:
       - description: join by code
@@ -1067,7 +1045,7 @@ paths:
       - Bearer: []
       summary: 학원 코드로 합류 (교사)
       tags:
-      - 1. Auth
+      - 01. Auth
   /teachers/courses:
     get:
       description: JWT의 person_id와 course.teacher_person_id가 일치하는 코스 목록을 반환합니다.
@@ -1095,6 +1073,54 @@ paths:
       tags:
       - 5. Teachers-Courses
   /teachers/courses/{courseId}/homeworks:
+    get:
+      description: month_ym=YYYY-MM 기준으로 한 달치 과제를 조회하고, 각 과제의 학생 제출 여부를 함께 반환합니다.
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      - description: YYYY-MM
+        in: query
+        name: month_ym
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/Repoit_internal_dto.HomeworkWithSubmissions'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 과제 월간 조회 (담당 교사)
+      tags:
+      - 6. Teacher-Homeworks
     post:
       consumes:
       - application/json
@@ -1145,9 +1171,107 @@ paths:
       tags:
       - 6. Teachers-homework
   /teachers/courses/{courseId}/schedules:
+    delete:
+      consumes:
+      - application/json
+      description: (class_day, start_time, end_time)로 지정한 1건을 삭제합니다.
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.DeleteScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 수업시간 삭제(키 기반)
+      tags:
+      - 5. Teachers-Schedules
+    patch:
+      consumes:
+      - application/json
+      description: from(기존) → to(새 키)로 변경합니다.
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      - description: payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Repoit_internal_dto.UpdateScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 수업시간 변경(키 기반)
+      tags:
+      - 5. Teachers-Schedules
     post:
       consumes:
       - application/json
+      description: 코스 담당 교사가 (class_day, start_time, end_time) 한 건을 추가합니다.
       parameters:
       - description: course UUID
         in: path
@@ -1188,163 +1312,15 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
-      security:
-      - Bearer: []
-      summary: 수업 단일일정 생성
-      tags:
-      - 5. Teachers-Courses
-  /teachers/courses/{courseId}/schedules:repeat:
-    post:
-      consumes:
-      - application/json
-      description: 기간+요일+시간으로 하루 단위 회차를 반복 생성합니다. 이미 존재하는 날짜는 건너뜁니다.
-      parameters:
-      - description: course UUID
-        in: path
-        name: courseId
-        required: true
-        type: string
-      - description: payload
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/Repoit_internal_dto.CreateRepeatSchedulesRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            allOf:
-            - $ref: '#/definitions/Repoit_internal_core.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/Repoit_internal_dto.CreateRepeatSchedulesResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-      security:
-      - Bearer: []
-      summary: 수업시간 반복 생성.
-      tags:
-      - 5. Teachers-Courses
-  /teachers/courses/{courseId}/students/{studentId}/journals/month:
-    get:
-      parameters:
-      - description: course UUID
-        in: path
-        name: courseId
-        required: true
-        type: string
-      - description: student UUID
-        in: path
-        name: studentId
-        required: true
-        type: string
-      - description: YYYY-MM
-        in: query
-        name: month_ym
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/Repoit_internal_core.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/Repoit_internal_dto.JournalMonthResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-      security:
-      - Bearer: []
-      summary: 월간 학생일지 조회 (담당 교사)
-      tags:
-      - Teacher/JournalMonth
-    post:
-      parameters:
-      - description: course UUID
-        in: path
-        name: courseId
-        required: true
-        type: string
-      - description: student UUID
-        in: path
-        name: studentId
-        required: true
-        type: string
-      - description: payload
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/Repoit_internal_dto.CreateMonthJournalRequest'
-      responses:
-        "201":
-          description: Created
-          schema:
-            allOf:
-            - $ref: '#/definitions/Repoit_internal_core.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/Repoit_internal_dto.JournalMonthResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
         "409":
           description: Conflict
           schema:
             $ref: '#/definitions/Repoit_internal_core.Envelope'
       security:
       - Bearer: []
-      summary: 월간 학생일지 생성 (담당 교사)
+      summary: 수업시간 추가(요일+시작/종료)
       tags:
-      - Teacher/JournalMonth
+      - 5. Teachers-Schedules
   /teachers/courses/{courseId}/students/{studentId}/journals/week:
     get:
       parameters:
@@ -1552,55 +1528,6 @@ paths:
       summary: 학생의 과제 제출 체크 (담당 교사)
       tags:
       - 6. Teachers-homework
-  /teachers/schedules/{scheduleId}:
-    patch:
-      consumes:
-      - application/json
-      parameters:
-      - description: schedule UUID
-        in: path
-        name: scheduleId
-        required: true
-        type: string
-      - description: payload
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/Repoit_internal_dto.UpdateScheduleRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/Repoit_internal_core.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/Repoit_internal_dto.ScheduleResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/Repoit_internal_core.Envelope'
-      security:
-      - Bearer: []
-      summary: 일정 1개 시간/날짜 수정
-      tags:
-      - 5. Teachers-Courses
 schemes:
 - http
 securityDefinitions:

@@ -30,23 +30,21 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 
 	// ===== Auth 핸들러 주입 =====
 	authH := wireAuthHandlers(db)
-	peopleH := wirePeopleHandlers(db)
 	adminH := wireAdminHandlers(db)
-	teacherH := wireTeacherHandlers(db)
-	ownerH := wireOwnerHandlers(db)
 	ownerCourseH := wireOwnerCourseHandlers(db)
 	ownerStuH := wireOwnerStudentHandlers(db)
-	ownerEnrollH := wireOwnerEnrollmentHandlers(db)
 	teacherSchH := wireTeacherSchedulesHandlers(db)
 	teacherHW := wireTeacherHomeworksHandlers(db)
 	teacherCoursesH := wireTeacherCoursesHandlers(db)
 	teacherJW := wireTeacherJournalsWeekHandlers(db)
-	teacherJM := wireTeacherJournalsMonthHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
 	{
+		// 1. Auth
 		pub.POST("/auth/login/phone", authH.LoginByPhone)
+
+		// 2. 관리자가 학원 생성
 		pub.POST("/admins/bootstrap", adminH.BootstrapAdmin)
 		pub.POST("/admin/academies", adminH.CreateAcademyWithAdmin)
 	}
@@ -57,49 +55,42 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		v1.Use(jwt)
 	}
 	{
+		// 1. Auth
 		v1.POST("/auth/role", authH.SetRole)
+		v1.GET("/people/me", authH.GetMyProfile)
+		v1.POST("/teachers/academies/joinByCode", authH.JoinByCode)
 
-		// 예: me
-		v1.GET("/me", func(c *gin.Context) {
-			pid, _ := core.GetPersonID(c)
-			role, _ := core.GetRole(c)
-			core.OK(c, gin.H{"personId": pid, "role": role})
-		})
-
-		v1.GET("/people/me", peopleH.GetMyProfile)
-		v1.POST("/teachers/academies/joinByCode", teacherH.JoinByCode)
-
-		v1.GET("/owners/academies/:academyId/teachers", ownerH.ListAcademyTeachers)
+		// 3. 학원 선생님 전체 조회, 수강과목 생성, 학생 수강 등록/해지
+		v1.GET("/owners/academies/:academyId/teachers", ownerCourseH.ListAcademyTeachers)
 		v1.POST("/owners/academies/:academyId/courses", ownerCourseH.CreateCourse)
+		v1.POST("/owners/courses/:courseId/enrollments", ownerCourseH.Enroll)
+		v1.DELETE("/owners/courses/:courseId/enrollments/:studentId", ownerCourseH.Unenroll)
 
-		// 학생 CRUD (오너 전용, academyId는 UUID 또는 "me")
+		// 4. 학생 CRUD (오너 전용, academyId는 UUID 또는 "me")
 		v1.POST("/owners/academies/:academyId/students", ownerStuH.Create)
 		v1.GET("/owners/academies/:academyId/students", ownerStuH.List)
 		v1.PATCH("/owners/academies/:academyId/students/:studentId", ownerStuH.Update)
 		v1.DELETE("/owners/academies/:academyId/students/:studentId", ownerStuH.Delete)
 
-		// 3) 수강 등록/해지
-		v1.POST("/owners/courses/:courseId/enrollments", ownerEnrollH.Enroll)
-		v1.DELETE("/owners/courses/:courseId/enrollments/:studentId", ownerEnrollH.Unenroll)
+		// ----- 선생님 영역
+		v1.GET("/teachers/courses", teacherCoursesH.ListMine)
+		// 5. 수업 일정 생성, 수정, 삭제
+		v1.POST("/teachers/courses/:courseId/schedules", teacherSchH.Create)
+		v1.PATCH("/teachers/courses/:courseId/schedules", teacherSchH.UpdateByKey)
+		v1.DELETE("/teachers/courses/:courseId/schedules", teacherSchH.DeleteByKey)
 
-		// 1) 반복 일정 생성, 단일 일정 생성, 수정
-		v1.POST("/teachers/courses/:courseId/schedules:repeat", teacherSchH.CreateRepeat)
-		v1.POST("/teachers/courses/:courseId/schedules", teacherSchH.CreateSingle)
-		v1.PATCH("/teachers/schedules/:scheduleId", teacherSchH.UpdateSingle)
-		v1.GET("/teachers/courses", teacherCoursesH.ListMine) // 9-4 추가
-
-		//
-		v1.POST("/teachers/courses/:courseId/homeworks", teacherHW.Create)                                    // 과제 등록
+		// 6. 선생님이 과제 등록/수정/체크
+		v1.POST("/teachers/courses/:courseId/homeworks", teacherHW.Create) // 공통 과제 등록
+		// 개인과제 등록 API가 필요함..
 		v1.PATCH("/teachers/homeworks/:homeworkId", teacherHW.Update)                                         // 과제 수정
 		v1.PATCH("/teachers/homeworks/:homeworkId/submissions/:studentId/toggle", teacherHW.ToggleSubmission) // 과제 제출 체크
 		v1.GET("/teachers/courses/:courseId/homeworks", teacherHW.ListByMonth)
 
-		// 주간, 월간 학생일지 생성 (담당 교사)
+		// 7. 주간, 월간 학생일지 생성 (담당 교사)
 		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.Create)
 		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.ListByMonth)
 
-		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Create)
-		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Get)
+		// 8. 주간/월간 평가점수
 
 	}
 

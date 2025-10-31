@@ -118,25 +118,20 @@ CREATE TABLE courses (
                                  ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 7) course_schedules (수업 회차: 날짜 단위)
 CREATE TABLE course_schedules (
-                                  id BINARY(16) NOT NULL,
-                                  course_id BINARY(16) NOT NULL,
-                                  class_date DATE NOT NULL,                      -- 회차 날짜
-                                  start_time TIME NOT NULL,
-                                  end_time TIME NOT NULL,
-                                  homework_title VARCHAR(100) NULL,              -- 회차 기본 과제 제목
-                                  is_canceled TINYINT(1) NOT NULL DEFAULT 0,     -- ★ 신규: 회차 취소 여부
-                                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                                  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                                  deleted_at DATETIME NULL DEFAULT NULL,
-                                  PRIMARY KEY (id),
-                                  UNIQUE KEY ux_course_schedule_unique (course_id, class_date), -- 같은 코스 같은 날 1회차
-                                  KEY ix_schedule_course (course_id),
-                                  CONSTRAINT fk_course_schedule_course
-                                      FOREIGN KEY (course_id) REFERENCES courses (id)
-                                          ON UPDATE CASCADE,
-                                  CONSTRAINT chk_schedule_time CHECK (start_time < end_time)
+                          id         BINARY(16) NOT NULL,
+                          course_id  BINARY(16) NOT NULL,
+                          class_day  TINYINT UNSIGNED NOT NULL,  -- 1=월 ... 7=일
+                          start_time TIME NOT NULL,
+                          end_time   TIME NOT NULL,
+                          created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                          updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                          deleted_at DATETIME NULL DEFAULT NULL,
+                          PRIMARY KEY (id),
+                          KEY ix_schedule_course (course_id),
+                          UNIQUE KEY ux_course_schedule_unique (course_id, class_day, start_time, end_time),
+                          CONSTRAINT chk_schedule_time CHECK (start_time < end_time),
+                          CONSTRAINT chk_schedule_day CHECK (class_day BETWEEN 1 AND 7)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 8) enrollments (수업-학생 매핑; 다대다)
@@ -160,9 +155,9 @@ CREATE TABLE enrollments (
 CREATE TABLE homeworks (
                            id BINARY(16) NOT NULL,
                            course_id BINARY(16) NOT NULL,
-                           hw_date DATE NOT NULL,                 -- 과제 날짜
-                           content VARCHAR(50) NOT NULL,          -- 수업 내용/요약(50자)
-                           note VARCHAR(200) NULL,                -- 선택 메모
+                           hw_date DATE NOT NULL,
+                           content VARCHAR(200) NOT NULL,
+                           hw_title VARCHAR(200) NULL,
                            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                            deleted_at DATETIME NULL DEFAULT NULL,
@@ -177,19 +172,21 @@ CREATE TABLE homeworks (
 -- 10) homework_submissions (학생별 과제 제출 여부)
 --   - 수업 참여중(등록)인 학생 전체를 기준으로 생성 권장 (애플리케이션에서 보장)
 CREATE TABLE homework_submissions (
-                                      homework_id BINARY(16) NOT NULL,
-                                      student_id BINARY(16) NOT NULL,
-                                      submitted TINYINT(1) NOT NULL DEFAULT 0,
-                                      submitted_at DATETIME NULL,
-                                      deleted_at DATETIME NULL DEFAULT NULL,
-                                      PRIMARY KEY (homework_id, student_id),
-                                      KEY ix_hw_sub_student (student_id),
-                                      CONSTRAINT fk_hw_sub_homework
-                                          FOREIGN KEY (homework_id) REFERENCES homeworks (id)
-                                              ON UPDATE CASCADE,
-                                      CONSTRAINT fk_hw_sub_student
-                                          FOREIGN KEY (student_id) REFERENCES students (id)
-                                              ON UPDATE CASCADE
+                              homework_id BINARY(16) NOT NULL,
+                              student_id BINARY(16) NOT NULL,
+                              has_private_hw      TINYINT(1) NOT NULL DEFAULT 0,
+                              private_hw_title    VARCHAR(200) NULL,
+                              submitted TINYINT(1) NOT NULL DEFAULT 0,
+                              submitted_at DATETIME NULL,
+                              deleted_at DATETIME NULL DEFAULT NULL,
+                              PRIMARY KEY (homework_id, student_id),
+                              KEY ix_hw_sub_student (student_id),
+                              CONSTRAINT fk_hw_sub_homework
+                                  FOREIGN KEY (homework_id) REFERENCES homeworks (id)
+                                      ON UPDATE CASCADE,
+                              CONSTRAINT fk_hw_sub_student
+                                  FOREIGN KEY (student_id) REFERENCES students (id)
+                                      ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 11) journals_week (주간 일지: 금요일 기준)
@@ -217,34 +214,35 @@ CREATE TABLE journals_week (
                                        ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 12) journals_month (월간 일지: 매월 1일 기준)
---   - 월 1회 생성: (student_id, course_id, month_start) 유니크
---   - month_start는 해당 월의 1일(YYYY-MM-01)로 보관 (애플리케이션에서 보장)
-CREATE TABLE journals_month (
-                                id BINARY(16) NOT NULL,
-                                student_id BINARY(16) NOT NULL,
-                                course_id BINARY(16) NOT NULL,
-                                month_start DATE NOT NULL,                  -- 해당 월의 1일
-                                summary VARCHAR(1000) NULL,                 -- 월간 요약
-                                note VARCHAR(1000) NULL,
-                                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                                deleted_at DATETIME NULL DEFAULT NULL,
-                                PRIMARY KEY (id),
-                                UNIQUE KEY ux_journal_month_unique (student_id, course_id, month_start),
-                                KEY ix_jm_student (student_id),
-                                KEY ix_jm_course (course_id),
-                                CONSTRAINT fk_jm_student
-                                    FOREIGN KEY (student_id) REFERENCES students (id)
-                                        ON UPDATE CASCADE,
-                                CONSTRAINT fk_jm_course
-                                    FOREIGN KEY (course_id) REFERENCES courses (id)
-                                        ON UPDATE CASCADE
+CREATE TABLE month_scores (
+                              id BINARY(16) NOT NULL,
+                              student_id  BINARY(16) NOT NULL,
+                              course_id   BINARY(16) NOT NULL,
+                              month_start DATE NOT NULL,                 -- 해당 월의 1일 (YYYY-MM-01)
+
+                              weekscore_1 SMALLINT UNSIGNED NULL,
+                              weekscore_2 SMALLINT UNSIGNED NULL,
+                              weekscore_3 SMALLINT UNSIGNED NULL,
+                              weekscore_4 SMALLINT UNSIGNED NULL,
+                              weekscore_5 SMALLINT UNSIGNED NULL,
+                              monthscore  SMALLINT UNSIGNED NULL,
+
+                              created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                              updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                              deleted_at DATETIME NULL DEFAULT NULL,
+
+                              PRIMARY KEY (id),
+                              UNIQUE KEY ux_month_score_unique (student_id, course_id, month_start),
+                              KEY ix_ms_student (student_id),
+                              KEY ix_ms_course (course_id),
+
+                              CONSTRAINT fk_ms_student FOREIGN KEY (student_id) REFERENCES students (id) ON UPDATE CASCADE,
+                              CONSTRAINT fk_ms_course  FOREIGN KEY (course_id)  REFERENCES courses  (id) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 13) parent_students (학부모-자녀 연결)
 CREATE TABLE parent_students (
-                                 person_id BINARY(16) NOT NULL,                 -- 학부모 people.id
+                                 person_id BINARY(16) NOT NULL,
                                  student_id BINARY(16) NOT NULL,
                                  linked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                                  deleted_at DATETIME NULL DEFAULT NULL,
