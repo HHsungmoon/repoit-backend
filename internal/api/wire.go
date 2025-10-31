@@ -9,15 +9,20 @@ import (
 )
 
 func wireAuthHandlers(db *gorm.DB) *handler.AuthHandlers {
-	return &handler.AuthHandlers{
-		People: repository.NewPeopleRepository(db),
-	}
-}
-
-func wirePeopleHandlers(db *gorm.DB) *handler.PeopleHandlers {
+	// People
 	peopleRepo := repository.NewPeopleRepository(db)
 	peopleSvc := service.NewPeopleService(db, peopleRepo)
-	return &handler.PeopleHandlers{Service: peopleSvc}
+
+	// Teacher join-by-code 용 서비스
+	academyRepo := repository.NewAcademyRepository(db)
+	tpRepo := repository.NewTeacherProfileRepository(db)
+	teacherSvc := service.NewTeacherService(db, academyRepo, tpRepo)
+
+	return &handler.AuthHandlers{
+		PeopleRepo: peopleRepo,
+		PeopleSvc:  peopleSvc,
+		TeacherSvc: teacherSvc,
+	}
 }
 
 func wireAdminHandlers(db *gorm.DB) *handler.AdminHandlers {
@@ -25,13 +30,6 @@ func wireAdminHandlers(db *gorm.DB) *handler.AdminHandlers {
 	cr := repository.NewAcademyRepository(db)
 	as := service.NewAdminService(db, ar, cr)
 	return &handler.AdminHandlers{Svc: as}
-}
-
-func wireTeacherHandlers(db *gorm.DB) *handler.TeacherHandlers {
-	ar := repository.NewAcademyRepository(db)
-	tr := repository.NewTeacherProfileRepository(db)
-	ts := service.NewTeacherService(db, ar, tr)
-	return &handler.TeacherHandlers{Svc: ts}
 }
 
 func wireOwnerHandlers(db *gorm.DB) *handler.OwnerHandlers {
@@ -99,4 +97,13 @@ func wireTeacherJournalsWeekHandlers(db *gorm.DB) *handler.TeacherJournalsWeekHa
 	jr := repository.NewJournalWeekRepository(db)
 	sv := service.NewTeacherJournalWeekService(cr, er, jr)
 	return &handler.TeacherJournalsWeekHandlers{Svc: sv}
+}
+
+func wireTeacherJournalsMonthHandlers(db *gorm.DB) *handler.TeacherJournalsMonthHandlers {
+	cr := repository.NewCourseRepository(db)
+	er := repository.NewEnrollmentRepository(db)
+	jmr := repository.NewJournalMonthRepository(db)
+
+	svc := service.NewTeacherJournalMonthService(cr, er, jmr)
+	return &handler.TeacherJournalsMonthHandlers{Svc: svc}
 }

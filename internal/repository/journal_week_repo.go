@@ -46,3 +46,26 @@ func (r *JournalWeekRepository) Create(ctx context.Context, row map[string]any) 
 }
 
 func (r *JournalWeekRepository) Now() time.Time { return time.Now() }
+
+func (r *JournalWeekRepository) ListByDateRange(
+	ctx context.Context,
+	studentID, courseID entity.UUID,
+	startDate, endDate string, // "YYYY-MM-DD"
+) ([]entity.JournalWeek, error) {
+
+	var rows []entity.JournalWeek
+	tx := r.DB.WithContext(ctx).
+		Where(`
+			student_id = ? AND course_id = ? 
+			AND deleted_at IS NULL
+			AND week_ending_date BETWEEN ? AND ?`,
+			studentID[:], courseID[:], startDate, endDate,
+		).
+		Order("week_ending_date ASC").
+		Find(&rows)
+
+	if tx.Error != nil {
+		return nil, tx.Error
+	}
+	return rows, nil
+}

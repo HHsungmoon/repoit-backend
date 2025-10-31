@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"Repoit/internal/dto"
 	"context"
 	"gorm.io/gorm/clause"
 	"time"
@@ -121,4 +122,83 @@ func (r *HomeworkRepository) ToggleSubmission(
 	})
 
 	return
+}
+
+// 월 범위(YYYY-MM-01 ~ 말일)로 코스 과제 목록 조회
+func (r *HomeworkRepository) ListByCourseAndDateRange(
+	ctx context.Context,
+	courseID entity.UUID,
+	startDate, endDate string, // "YYYY-MM-DD"
+) ([]entity.Homework, error) {
+	var rows []entity.Homework
+	tx := r.DB.WithContext(ctx).
+		Where(`
+            course_id = ? AND deleted_at IS NULL
+            AND hw_date BETWEEN ? AND ?`,
+			courseID[:], startDate, endDate,
+		).
+		Order("hw_date ASC, id ASC").
+		Find(&rows)
+	if tx.Error != nil {
+		return nil, tx.Error
+	}
+	return rows, nil
+}
+
+// 여러 과제에 대한 전체 제출 상태를 한 번에 가져오기
+//   - 반환: hwID -> []dto.HomeworkSubmissionItem
+func (r *HomeworkRepository) ListSubmissionsByHomeworkIDs(
+	ctx context.Context,
+	hwIDs []entity.UUID,
+) (map[entity.UUID][]dto.HomeworkSubmissionItem, error) {
+
+	if len(hwIDs) == 0 {
+		return map[entity.UUID][]dto.HomeworkSubmissionItem{}, nil
+	}
+	idBytes := make([][]byte, 0, len(hwIDs))
+	for _, id := range hwIDs {
+		b := make([]byte, 16)
+		copy(b, id[:])
+		idBytes = append(idBytes, b)
+	}
+
+	type row struct {
+		HwID        []byte  `gorm:"column:homework_id"`
+		StudentID   []byte  `gorm:"column:student_id"`
+		Submitted   bool    `gorm:"column:submitted"`
+		SubmittedAt *string `gorm:"column:submitted_at"`
+	}
+	var rows []row
+
+	tx := r.DB.WithContext(ctx).
+		Table("homework_submissions hs").
+		Select(`
+            hs.homework_id, hs.student_id, hs.submitted,
+            DATE_FORMAT(hs.submitted_at, '%Y-%m-%d %H:%i:%s') as submitted_at`).
+		Where("hs.deleted_at IS NULL AND hs.homework_id IN ?", idBytes).
+		Order("hs.homework_id ASC, hs.student_id ASC").
+		Scan(&rows)
+	if tx.Error != nil {
+		return nil, tx.Error
+	}
+
+	result := make(map[entity.UUID][]dto.HomeworkSubmissionItem, len(hwIDs))
+	for _, rrow := range rows {
+		var hw entity.UUID
+		copy(hw[:], rrow.HwID)
+		var st entity.UUID
+		copy(st[:], rrow.StudentID)
+
+		result[hw] = append(result[hw], dto.HomeworkSubmissionItem{
+			StudentID: st.String(),
+			Submitted: rrow.Submitted,
+			SubmittedAt: func() *string {
+				if rrow.SubmittedAt == nil {
+					return nil
+				}
+				return rrow.SubmittedAt
+			}(),
+		})
+	}
+	return result, nil
 }

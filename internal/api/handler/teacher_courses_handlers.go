@@ -14,7 +14,7 @@ type TeacherCoursesHandlers struct {
 
 // @Summary     내 코스 목록 조회 (담당 교사)
 // @Description JWT의 person_id와 course.teacher_person_id가 일치하는 코스 목록을 반환합니다.
-// @Tags        Teachers-Courses
+// @Tags        5. Teachers-Courses
 // @Produce     json
 // @Success     200 {object} core.Envelope{data=[]Repoit_internal_dto.CourseBrief}
 // @Failure     401 {object} core.Envelope

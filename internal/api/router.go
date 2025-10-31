@@ -41,6 +41,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	teacherHW := wireTeacherHomeworksHandlers(db)
 	teacherCoursesH := wireTeacherCoursesHandlers(db)
 	teacherJW := wireTeacherJournalsWeekHandlers(db)
+	teacherJM := wireTeacherJournalsMonthHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -91,9 +92,15 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		v1.POST("/teachers/courses/:courseId/homeworks", teacherHW.Create)                                    // 과제 등록
 		v1.PATCH("/teachers/homeworks/:homeworkId", teacherHW.Update)                                         // 과제 수정
 		v1.PATCH("/teachers/homeworks/:homeworkId/submissions/:studentId/toggle", teacherHW.ToggleSubmission) // 과제 제출 체크
+		v1.GET("/teachers/courses/:courseId/homeworks", teacherHW.ListByMonth)
 
-		// 주간 학생일지 생성 (담당 교사)
+		// 주간, 월간 학생일지 생성 (담당 교사)
 		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.Create)
+		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.ListByMonth)
+
+		v1.POST("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Create)
+		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/month", teacherJM.Get)
+
 	}
 
 	// 404/405 (Envelope로 통일)

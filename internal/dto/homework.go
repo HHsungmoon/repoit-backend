@@ -23,3 +23,14 @@ type HomeworkResponse struct {
 	Content  string  `json:"content"`
 	Note     *string `json:"note,omitempty"`
 }
+
+type HomeworkWithSubmissions struct {
+	ID       string  `json:"id"`
+	CourseID string  `json:"course_id"`
+	HwDate   string  `json:"hw_date"` // "YYYY-MM-DD"
+	Content  string  `json:"content"`
+	Note     *string `json:"note,omitempty"`
+
+	// 각 과제에 대한 학생 제출 상태 리스트
+	Submissions []HomeworkSubmissionItem `json:"submissions"`
+}

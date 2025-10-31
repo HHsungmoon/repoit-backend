@@ -44,8 +44,8 @@ func academyFromPathOrMe(h *OwnerStudentHandlers, c *gin.Context, ownerPID entit
 	return aid, true
 }
 
-// @Summary     Create student (owner)
-// @Tags        Owners-Students
+// @Summary     학원에 신규 학생 등록
+// @Tags        4. Owners->Student
 // @Accept      json
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"
@@ -105,8 +105,8 @@ func (h *OwnerStudentHandlers) Create(c *gin.Context) {
 	core.Created(c, res)
 }
 
-// @Summary     List students in academy (owner)
-// @Tags        Owners-Students
+// @Summary     학원소속 학생 목록 조회
+// @Tags        4. Owners->Student
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"
 // @Success     200 {object} core.Envelope{data=[]Repoit_internal_dto.StudentResponse}
@@ -156,8 +156,8 @@ func (h *OwnerStudentHandlers) List(c *gin.Context) {
 	core.OK(c, out)
 }
 
-// @Summary     Update student (owner)
-// @Tags        Owners-Students
+// @Summary     학원 소속 학생 정보 수정
+// @Tags        4. Owners->Student
 // @Accept      json
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"
@@ -227,8 +227,8 @@ func (h *OwnerStudentHandlers) Update(c *gin.Context) {
 	core.OK(c, res)
 }
 
-// @Summary     Delete student (soft) (owner)
-// @Tags        Owners-Students
+// @Summary     학원에 등록된 학생 정보 삭제
+// @Tags        4. Owners->Student
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"
 // @Param       studentId path string true "student UUID"

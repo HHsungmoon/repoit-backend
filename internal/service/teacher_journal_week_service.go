@@ -114,3 +114,58 @@ func (s *TeacherJournalWeekService) Create(
 		Note:           req.Note,
 	}, nil
 }
+
+func monthRange(monthStart string) (string, string, error) {
+	t, err := time.Parse("2006-01-02", monthStart)
+	if err != nil {
+		return "", "", err
+	}
+	first := time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.Local)
+	// 다음달 1일 - 1일 = 말일
+	nextMonth := first.AddDate(0, 1, 0)
+	last := nextMonth.AddDate(0, 0, -1)
+	return first.Format("2006-01-02"), last.Format("2006-01-02"), nil
+}
+
+// 월 단위 조회: 해당 달의 주간일지(금요일 기준 4~5건 예상) 리스트
+func (s *TeacherJournalWeekService) ListByMonth(
+	ctx context.Context,
+	teacherPID, courseID, studentID entity.UUID,
+	monthStart string, // "YYYY-MM-01"
+) ([]dto.JournalWeekResponse, error) {
+
+	// 권한/수강 여부 검증
+	if err := s.assertCourseTeacher(ctx, teacherPID, courseID); err != nil {
+		return nil, err
+	}
+	ok, err := s.Enrollments.ExistsActive(ctx, courseID, studentID)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, ErrStudentNotEnrolled
+	}
+
+	start, end, err := monthRange(monthStart)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.JWs.ListByDateRange(ctx, studentID, courseID, start, end)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]dto.JournalWeekResponse, 0, len(rows))
+	for _, jm := range rows {
+		out = append(out, dto.JournalWeekResponse{
+			ID:             jm.ID.String(),
+			StudentID:      jm.StudentID.String(),
+			CourseID:       jm.CourseID.String(),
+			WeekEndingDate: jm.WeekEndingDate, // "YYYY-MM-DD" (금요일)
+			Summary:        jm.Summary,
+			Note:           jm.Note,
+		})
+	}
+	return out, nil // 결과가 0개여도 200 OK + 빈 리스트
+}

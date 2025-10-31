@@ -21,9 +21,9 @@ type OwnerEnrollmentHandlers struct {
 	TP  tpOwnerChecker
 }
 
-// @Summary     Enroll student to course (owner)
+// @Summary     학원의 학생을 수업에 등록
 // @Description 코스 소속 학원의 오너만 등록 가능. 학생과 코스는 같은 학원에 속해야 합니다.
-// @Tags        Owners-Enrollments
+// @Tags        3. Owners
 // @Accept      json
 // @Produce     json
 // @Param       courseId path string true "course UUID"
@@ -91,8 +91,8 @@ func (h *OwnerEnrollmentHandlers) Enroll(c *gin.Context) {
 	})
 }
 
-// @Summary     Unenroll student from course (owner)
-// @Tags        Owners-Enrollments
+// @Summary     학원의 학생을 수업에서 삭제(등록취소)
+// @Tags        3. Owners
 // @Produce     json
 // @Param       courseId path string true "course UUID"
 // @Param       studentId path string true "student UUID"

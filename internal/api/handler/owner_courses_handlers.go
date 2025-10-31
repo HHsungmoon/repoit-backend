@@ -19,9 +19,9 @@ type OwnerCourseHandlers struct {
 	TPRepo    TPFinder // ✅ *repository.TeacherProfileRepository가 이 인터페이스를 만족
 }
 
-// @Summary     Create course (owner assigns teacher)
-// @Description 오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 내 학원 기준으로 생성합니다.
-// @Tags        Owners
+// @Summary     코스생성 (owner assigns teacher)
+// @Description 오너가 담당 교사를 지정하여 코스를 생성합니다. academyId에 'me'를 넣으면 오너 학원 기준으로 생성합니다.
+// @Tags        4. Owners->Student
 // @Accept      json
 // @Produce     json
 // @Param       academyId path string true "academy UUID or 'me'"

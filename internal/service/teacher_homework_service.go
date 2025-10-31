@@ -154,3 +154,72 @@ func (s *TeacherHomeworkService) ToggleSubmission(
 		SubmittedAt: atStr,
 	}, nil
 }
+
+// "YYYY-MM" → 달 1일/말일
+func monthRangeFromYM(monthYM string) (string, string, error) {
+	t, err := time.Parse("2006-01", monthYM)
+	if err != nil {
+		return "", "", err
+	}
+	first := time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.Local)
+	last := first.AddDate(0, 1, -1)
+	return first.Format("2006-01-02"), last.Format("2006-01-02"), nil
+}
+
+// 코스의 한 달치 과제 + 제출상태 조회
+func (s *TeacherHomeworkService) ListByMonth(
+	ctx context.Context,
+	teacherPID, courseID entity.UUID,
+	monthYM string, // "YYYY-MM"
+) ([]dto.HomeworkWithSubmissions, error) {
+
+	// 담당 교사 권한
+	c, err := s.Courses.FindByID(ctx, courseID)
+	if err != nil {
+		return nil, err
+	}
+	if c == nil {
+		return nil, ErrCourseNotFound
+	}
+	if c.TeacherPersonID != teacherPID {
+		return nil, ErrNotCourseTeacher
+	}
+
+	start, end, err := monthRangeFromYM(monthYM)
+	if err != nil {
+		return nil, err
+	}
+
+	// 과제들
+	hwList, err := s.HWs.ListByCourseAndDateRange(ctx, courseID, start, end)
+	if err != nil {
+		return nil, err
+	}
+	if len(hwList) == 0 {
+		return []dto.HomeworkWithSubmissions{}, nil
+	}
+
+	// 제출 상태 일괄 조회
+	hwIDs := make([]entity.UUID, 0, len(hwList))
+	for _, hw := range hwList {
+		hwIDs = append(hwIDs, hw.ID)
+	}
+	subMap, err := s.HWs.ListSubmissionsByHomeworkIDs(ctx, hwIDs)
+	if err != nil {
+		return nil, err
+	}
+
+	// 응답 조립
+	out := make([]dto.HomeworkWithSubmissions, 0, len(hwList))
+	for _, hw := range hwList {
+		out = append(out, dto.HomeworkWithSubmissions{
+			ID:          hw.ID.String(),
+			CourseID:    hw.CourseID.String(),
+			HwDate:      hw.HwDate,
+			Content:     hw.Content,
+			Note:        hw.Note,
+			Submissions: subMap[hw.ID], // 과제별 제출 리스트
+		})
+	}
+	return out, nil
+}

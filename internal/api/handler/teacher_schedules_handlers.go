@@ -13,9 +13,9 @@ type TeacherSchedulesHandlers struct {
 	Svc *service.TeacherScheduleService
 }
 
-// @Summary     Create repeating schedules (teacher)
+// @Summary     수업시간 반복 생성.
 // @Description 기간+요일+시간으로 하루 단위 회차를 반복 생성합니다. 이미 존재하는 날짜는 건너뜁니다.
-// @Tags        Teachers-Schedules
+// @Tags        5. Teachers-Courses
 // @Accept      json
 // @Produce     json
 // @Param       courseId path string true "course UUID"
@@ -68,8 +68,8 @@ func (h *TeacherSchedulesHandlers) CreateRepeat(c *gin.Context) {
 	core.Created(c, res)
 }
 
-// @Summary     Create single schedule (teacher)
-// @Tags        Teachers-Schedules
+// @Summary     수업 단일일정 생성
+// @Tags        5. Teachers-Courses
 // @Accept      json
 // @Produce     json
 // @Param       courseId path string true "course UUID"
@@ -129,8 +129,8 @@ func (h *TeacherSchedulesHandlers) CreateSingle(c *gin.Context) {
 	})
 }
 
-// @Summary     Update single schedule (teacher)
-// @Tags        Teachers-Schedules
+// @Summary     일정 1개 시간/날짜 수정
+// @Tags        5. Teachers-Courses
 // @Accept      json
 // @Produce     json
 // @Param       scheduleId path string true "schedule UUID"
