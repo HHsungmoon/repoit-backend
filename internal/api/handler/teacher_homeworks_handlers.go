@@ -186,7 +186,7 @@ func (h *TeacherHomeworksHandlers) ToggleSubmission(c *gin.Context) {
 
 // @Summary     과제 월간 조회 (담당 교사)
 // @Description month_ym=YYYY-MM 기준으로 한 달치 과제를 조회하고, 각 과제의 학생 제출 여부를 함께 반환합니다.
-// @Tags        6. Teacher-Homeworks
+// @Tags        6. Teacher-Homework
 // @Produce     json
 // @Param       courseId path string true "course UUID"
 // @Param       month_ym query string true "YYYY-MM"

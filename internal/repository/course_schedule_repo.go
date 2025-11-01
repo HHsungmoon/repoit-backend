@@ -97,3 +97,15 @@ func (r *CourseScheduleRepository) SoftDeleteByKey(ctx context.Context, courseID
 		Update("deleted_at", time.Now()).
 		Error
 }
+
+// ListByCourse: 코스의 (삭제되지 않은) 모든 수업시간 반환
+func (r *CourseScheduleRepository) ListByCourse(ctx context.Context, courseID entity.UUID) ([]ScheduleRow, error) {
+	var rows []ScheduleRow
+	tx := r.DB.WithContext(ctx).
+		Table("course_schedules").
+		Select("id, course_id, class_day, start_time, end_time").
+		Where("course_id = ? AND deleted_at IS NULL", courseID[:]).
+		Order("class_day ASC, start_time ASC").
+		Scan(&rows)
+	return rows, tx.Error
+}

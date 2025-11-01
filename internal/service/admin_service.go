@@ -18,13 +18,6 @@ var (
 	ErrAcademyCodeExists      = errors.New("academy code already exists")
 )
 
-// ----- 헬퍼: uuid.UUID -> entity.UUID -----
-func toEntityUUID(u uuid.UUID) entity.UUID {
-	var x entity.UUID
-	copy(x[:], u[:])
-	return x
-}
-
 // ----- 헬퍼: 문자열 -> *string -----
 func strptr(s string) *string { return &s }
 func optStrptr(s string) *string {

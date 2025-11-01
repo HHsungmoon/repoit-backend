@@ -60,9 +60,10 @@ func wireTeacherSchedulesHandlers(db *gorm.DB) *handler.TeacherSchedulesHandlers
 }
 
 func wireTeacherCoursesHandlers(db *gorm.DB) *handler.TeacherCoursesHandlers {
-	cr := repository.NewCourseRepository(db)
-	ts := service.NewTeacherCourseService(cr)
-	return &handler.TeacherCoursesHandlers{Svc: ts}
+	courseRepo := repository.NewCourseRepository(db)
+	scheduleRepo := repository.NewCourseScheduleRepository(db)
+	svc := service.NewTeacherCourseService(courseRepo, scheduleRepo)
+	return &handler.TeacherCoursesHandlers{Svc: svc}
 }
 
 func wireTeacherHomeworksHandlers(db *gorm.DB) *handler.TeacherHomeworksHandlers {
@@ -79,4 +80,17 @@ func wireTeacherJournalsWeekHandlers(db *gorm.DB) *handler.TeacherJournalsWeekHa
 	jr := repository.NewJournalWeekRepository(db)
 	sv := service.NewTeacherJournalWeekService(cr, er, jr)
 	return &handler.TeacherJournalsWeekHandlers{Svc: sv}
+}
+
+func wireTeacherScoresHandlers(db *gorm.DB) *handler.TeacherScoresHandlers {
+	courseRepo := repository.NewCourseRepository(db)
+	enrollRepo := repository.NewEnrollmentRepository(db)
+	monthRepo := repository.NewMonthScoreRepository(db)
+
+	assessSvc := &service.AssessmentService{
+		Enrolls:  enrollRepo,
+		MonthRep: monthRepo,
+		Courses:  courseRepo,
+	}
+	return &handler.TeacherScoresHandlers{Avc: assessSvc}
 }

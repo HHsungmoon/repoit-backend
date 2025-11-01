@@ -65,6 +65,19 @@ definitions:
       name:
         type: string
     type: object
+  Repoit_internal_dto.CourseDetail:
+    properties:
+      academy_id:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      schedules:
+        items:
+          $ref: '#/definitions/Repoit_internal_dto.ScheduleItem'
+        type: array
+    type: object
   Repoit_internal_dto.CourseResponse:
     properties:
       academy_id:
@@ -251,6 +264,25 @@ definitions:
       week_ending_date:
         type: string
     type: object
+  Repoit_internal_dto.MonthScoreItem:
+    properties:
+      month:
+        description: 1..12
+        type: integer
+      monthscore:
+        type: integer
+      weekscore_1:
+        description: NULL이면 미입력
+        type: integer
+      weekscore_2:
+        type: integer
+      weekscore_3:
+        type: integer
+      weekscore_4:
+        type: integer
+      weekscore_5:
+        type: integer
+    type: object
   Repoit_internal_dto.PeopleDataResponse:
     properties:
       id:
@@ -265,6 +297,18 @@ definitions:
         $ref: '#/definitions/Repoit_internal_entity.Provider'
       role:
         $ref: '#/definitions/Repoit_internal_entity.Role'
+    type: object
+  Repoit_internal_dto.ScheduleItem:
+    properties:
+      class_day:
+        description: 1=월 ... 7=일
+        type: integer
+      end_time:
+        description: '"HH:MM:SS"'
+        type: string
+      start_time:
+        description: '"HH:MM:SS"'
+        type: string
     type: object
   Repoit_internal_dto.ScheduleKey:
     properties:
@@ -312,6 +356,20 @@ definitions:
       teacher_person_id:
         description: UUID
         type: string
+    type: object
+  Repoit_internal_dto.StudentYearScores:
+    properties:
+      course_id:
+        type: string
+      scores:
+        description: 길이 12, 1~12월
+        items:
+          $ref: '#/definitions/Repoit_internal_dto.MonthScoreItem'
+        type: array
+      student_id:
+        type: string
+      year:
+        type: integer
     type: object
   Repoit_internal_dto.TeacherBrief:
     properties:
@@ -1072,6 +1130,44 @@ paths:
       summary: 내 코스 목록 조회 (담당 교사)
       tags:
       - 5. Teachers-Courses
+  /teachers/courses/{courseId}:
+    get:
+      description: 코스 ID로 상세정보(수업 요일/시간)를 조회합니다. 담당 교사만 조회 가능.
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.CourseDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 내 코스 상세 조회 (요일/시간 포함)
+      tags:
+      - 5. Teachers-Courses
   /teachers/courses/{courseId}/homeworks:
     get:
       description: month_ym=YYYY-MM 기준으로 한 달치 과제를 조회하고, 각 과제의 학생 제출 여부를 함께 반환합니다.
@@ -1120,7 +1216,7 @@ paths:
       - Bearer: []
       summary: 과제 월간 조회 (담당 교사)
       tags:
-      - 6. Teacher-Homeworks
+      - 6. Teacher-Homework
     post:
       consumes:
       - application/json
@@ -1170,6 +1266,48 @@ paths:
       summary: 과제 생성 (담당 교사)
       tags:
       - 6. Teachers-homework
+  /teachers/courses/{courseId}/month-scores/{ym}/seed:
+    post:
+      description: YYYY-MM로 받은 월의 1일(YYYY-MM-01)을 month_start로 하여 수강생 전원 레코드를 멱등 생성합니다.
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      - description: YYYY-MM
+        in: path
+        name: ym
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 월간 평가 시드 생성(담당 교사)
+      tags:
+      - 10. Teachers-Scores
   /teachers/courses/{courseId}/schedules:
     delete:
       consumes:
@@ -1431,6 +1569,58 @@ paths:
       summary: 주간 학생일지 생성 (담당 교사)
       tags:
       - Teacher/JournalWeek
+  /teachers/courses/{courseId}/students/{studentId}/month-scores/{year}:
+    get:
+      description: 코스/학생/연도를 지정하면 1~12월 점수를 모두 반환합니다(없으면 null).
+      parameters:
+      - description: course UUID
+        in: path
+        name: courseId
+        required: true
+        type: string
+      - description: student UUID
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: '연도 (예: 2025)'
+        in: path
+        name: year
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Repoit_internal_core.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/Repoit_internal_dto.StudentYearScores'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Repoit_internal_core.Envelope'
+      security:
+      - Bearer: []
+      summary: 학생 연간 평가 조회 (주/월 점수)
+      tags:
+      - 10. Teachers-Scores
   /teachers/homeworks/{homeworkId}:
     patch:
       consumes:

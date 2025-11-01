@@ -1025,6 +1025,70 @@ const docTemplate = `{
                 }
             }
         },
+        "/teachers/courses/{courseId}": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "코스 ID로 상세정보(수업 요일/시간)를 조회합니다. 담당 교사만 조회 가능.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "5. Teachers-Courses"
+                ],
+                "summary": "내 코스 상세 조회 (요일/시간 포함)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.CourseDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/teachers/courses/{courseId}/homeworks": {
             "get": {
                 "security": [
@@ -1037,7 +1101,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "6. Teacher-Homeworks"
+                    "6. Teacher-Homework"
                 ],
                 "summary": "과제 월간 조회 (담당 교사)",
                 "parameters": [
@@ -1156,6 +1220,71 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/courses/{courseId}/month-scores/{ym}/seed": {
+            "post": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "YYYY-MM로 받은 월의 1일(YYYY-MM-01)을 month_start로 하여 수강생 전원 레코드를 멱등 생성합니다.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "10. Teachers-Scores"
+                ],
+                "summary": "월간 평가 시드 생성(담당 교사)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM",
+                        "name": "ym",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
                         }
                     },
                     "400": {
@@ -1603,6 +1732,90 @@ const docTemplate = `{
                 }
             }
         },
+        "/teachers/courses/{courseId}/students/{studentId}/month-scores/{year}": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "코스/학생/연도를 지정하면 1~12월 점수를 모두 반환합니다(없으면 null).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "10. Teachers-Scores"
+                ],
+                "summary": "학생 연간 평가 조회 (주/월 점수)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "course UUID",
+                        "name": "courseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "student UUID",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "연도 (예: 2025)",
+                        "name": "year",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Repoit_internal_dto.StudentYearScores"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Repoit_internal_core.Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/teachers/homeworks/{homeworkId}": {
             "patch": {
                 "security": [
@@ -1857,6 +2070,26 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.CourseDetail": {
+            "type": "object",
+            "properties": {
+                "academy_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "schedules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Repoit_internal_dto.ScheduleItem"
+                    }
                 }
             }
         },
@@ -2128,6 +2361,34 @@ const docTemplate = `{
                 }
             }
         },
+        "Repoit_internal_dto.MonthScoreItem": {
+            "type": "object",
+            "properties": {
+                "month": {
+                    "description": "1..12",
+                    "type": "integer"
+                },
+                "monthscore": {
+                    "type": "integer"
+                },
+                "weekscore_1": {
+                    "description": "NULL이면 미입력",
+                    "type": "integer"
+                },
+                "weekscore_2": {
+                    "type": "integer"
+                },
+                "weekscore_3": {
+                    "type": "integer"
+                },
+                "weekscore_4": {
+                    "type": "integer"
+                },
+                "weekscore_5": {
+                    "type": "integer"
+                }
+            }
+        },
         "Repoit_internal_dto.PeopleDataResponse": {
             "type": "object",
             "properties": {
@@ -2148,6 +2409,23 @@ const docTemplate = `{
                 },
                 "role": {
                     "$ref": "#/definitions/Repoit_internal_entity.Role"
+                }
+            }
+        },
+        "Repoit_internal_dto.ScheduleItem": {
+            "type": "object",
+            "properties": {
+                "class_day": {
+                    "description": "1=월 ... 7=일",
+                    "type": "integer"
+                },
+                "end_time": {
+                    "description": "\"HH:MM:SS\"",
+                    "type": "string"
+                },
+                "start_time": {
+                    "description": "\"HH:MM:SS\"",
+                    "type": "string"
                 }
             }
         },
@@ -2216,6 +2494,27 @@ const docTemplate = `{
                 "teacher_person_id": {
                     "description": "UUID",
                     "type": "string"
+                }
+            }
+        },
+        "Repoit_internal_dto.StudentYearScores": {
+            "type": "object",
+            "properties": {
+                "course_id": {
+                    "type": "string"
+                },
+                "scores": {
+                    "description": "길이 12, 1~12월",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Repoit_internal_dto.MonthScoreItem"
+                    }
+                },
+                "student_id": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer"
                 }
             }
         },

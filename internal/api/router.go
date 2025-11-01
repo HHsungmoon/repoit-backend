@@ -37,6 +37,7 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 	teacherHW := wireTeacherHomeworksHandlers(db)
 	teacherCoursesH := wireTeacherCoursesHandlers(db)
 	teacherJW := wireTeacherJournalsWeekHandlers(db)
+	teacherScoresH := wireTeacherScoresHandlers(db)
 
 	// 공개 라우트
 	pub := r.Group("/api/v1/public")
@@ -74,6 +75,8 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 
 		// ----- 선생님 영역
 		v1.GET("/teachers/courses", teacherCoursesH.ListMine)
+		v1.GET("/teachers/courses/:courseId", teacherCoursesH.GetMyCourseDetail)
+
 		// 5. 수업 일정 생성, 수정, 삭제
 		v1.POST("/teachers/courses/:courseId/schedules", teacherSchH.Create)
 		v1.PATCH("/teachers/courses/:courseId/schedules", teacherSchH.UpdateByKey)
@@ -91,7 +94,8 @@ func NewRouter(logger *zap.Logger, allowOrigins []string, jwt gin.HandlerFunc, d
 		v1.GET("/teachers/courses/:courseId/students/:studentId/journals/week", teacherJW.ListByMonth)
 
 		// 8. 주간/월간 평가점수
-
+		v1.POST("/teachers/courses/:courseId/month-scores/:ym/seed", teacherScoresH.SeedMonthScores) // 월간 평가 시드(수동)
+		v1.GET("/teachers/courses/:courseId/students/:studentId/month-scores/:year", teacherScoresH.GetStudentYearScores)
 	}
 
 	// 404/405 (Envelope로 통일)
